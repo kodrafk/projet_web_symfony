@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriLife - Nutrition & Wellness</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=General+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon"></span>
+                <span class="logo-text">NutriLife</span>
+            </a>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#" class="nav-link">Home</a>
+                <a href="#" class="nav-link">About</a>
+                <a href="#" class="nav-link">Services</a>
+                <a href="#" class="nav-link">Programs</a>
+                <a href="#" class="nav-link">Blog</a>
+                <a href="#" class="nav-link">Contact</a>
+            </div>
+
+            <a href="#" class="nav-cta">Book Now</a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <!-- Hero Content -->
+            <div class="hero-content-block">
+                <div class="hero-title-block">
+                    <div class="hero-title-wrap">
+                        <h1 class="display-1">Fuel Your Life with Nutrition</h1>
+                    </div>
+                    <div class="hero-text-wrap">
+                        <p class="text-xl">Our nutrition counseling helps you make lasting, healthy changes. Boost energy, manage weight, and feel better with our expert guidance.</p>
+                    </div>
+                </div>
+                <a href="#contact" class="primary-fill-button">
+                    <span class="button-text">Book Appointment</span>
+                    <div class="primary-button-bg"></div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Decorative Elements Group -->
+        <div class="hero-decorative-group">
+            <!-- Lemon - Top Left -->
+            <div class="hero-decorative hero-decorative-one">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/67597df37a4d2ed3e8663b94_lemon.webp" alt="Lemon" loading="lazy">
+            </div>
+
+            <!-- Strawberry - Right Side -->
+            <div class="hero-decorative hero-decorative-two">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675983f20b549bc94731c2d5_strawberry.webp" alt="Strawberry" loading="lazy">
+            </div>
+
+            <!-- Eclipse Circle 1 - Top Right -->
+            <div class="hero-decorative hero-decorative-three">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/67598aa92c61e78ae0e8ceec_hero-eclipse-1.webp" alt="" loading="lazy">
+            </div>
+
+            <!-- Leaves - Left Side -->
+            <div class="hero-decorative hero-decorative-four">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759864e5f6bae487081d4ef_top-view-frame-with-green-leaves%201.svg" alt="" loading="lazy">
+            </div>
+
+            <!-- Eclipse Circle 2 - Bottom Left -->
+            <div class="hero-decorative hero-decorative-five">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987f592aad76387d7f61a_hero-eclipse-3.svg" alt="" loading="lazy">
+            </div>
+
+            <!-- Leaves 2 - Right Bottom -->
+            <div class="hero-decorative hero-decorative-six">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675986d998aec26d74c31788_top-view-frame-with-green%202.svg" alt="" loading="lazy">
+            </div>
+
+            <!-- Eclipse Circle 3 -->
+            <div class="hero-decorative hero-decorative-seven">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e3f784913c7fea9abd_hero-eclipse-5.svg" alt="" loading="lazy">
+            </div>
+
+            <!-- Eclipse Circle 4 -->
+            <div class="hero-decorative hero-decorative-eight">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e45cfdde83519d1baa_hero-eclipse-6.svg" alt="" loading="lazy">
+            </div>
+
+            
+        </div>
+
+        <!-- Background Gradient Orbs -->
+        <div class="bg-gradient-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+    </section>
+
+
+    <script>
+        // ========== NAVBAR HIDE/SHOW ON SCROLL ==========
+        const navbar = document.getElementById('navbar');
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+
+        function updateNavbar() {
+            const currentScrollY = window.scrollY;
+            
+            if (currentScrollY > lastScrollY && currentScrollY > 100) {
+                // Scrolling DOWN - Hide navbar
+                navbar.classList.add('navbar-hidden');
+                navbar.classList.remove('navbar-visible');
+            } else {
+                // Scrolling UP - Show navbar
+                navbar.classList.remove('navbar-hidden');
+                navbar.classList.add('navbar-visible');
+            }
+
+            // Add scrolled state for background change
+            if (currentScrollY > 50) {
+                navbar.classList.add('navbar-scrolled');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+            }
+
+            lastScrollY = currentScrollY;
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    updateNavbar();
+                });
+                ticking = true;
+            }
+        });
+
+        // ========== PARALLAX EFFECTS ==========
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const decoratives = document.querySelectorAll('.hero-decorative');
+            
+            decoratives.forEach((el, index) => {
+                const speed = 0.05 + (index * 0.02);
+                const yPos = scrolled * speed;
+                el.style.transform = `translateY(${yPos}px)`;
+            });
+        });
+
+        // Mouse move parallax effect
+        document.addEventListener('mousemove', (e) => {
+            const decoratives = document.querySelectorAll('.hero-decorative');
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+            
+            decoratives.forEach((el, index) => {
+                const speed = 10 + (index * 5);
+                const x = mouseX * speed;
+                const y = mouseY * speed;
+                el.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+
+        // ========== MOBILE MENU ==========
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            mobileMenuBtn.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                mobileMenuBtn.classList.remove('active');
+            });
+        });
+
+        // ========== LOAD ANIMATIONS ==========
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
+
+    <!-- Services Section -->
+ <section class="service-section">
+        <div class="container">
+            <div class="service-layout">
+                <!-- Section Header -->
+                <div class="section-head">
+                    <div class="section-title-block">
+                        <div class="badge">Services</div>
+                        <h2 class="h2 font-600">The Essential Support of A Nutritionist</h2>
+                    </div>
+                </div>
+
+                <!-- Service Cards -->
+                <div class="service-widget-wrapper">
+                    <!-- Service Card 1 -->
+                    <a href="/services/nutrition-counseling" class="service-widget">
+                        <div class="service-card-icon-wrap">
+                            <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760fbc0a38eb9ce4134711f_fi_14795645.png" 
+                                 alt="Nutrition Counseling Icon" 
+                                 class="service-card-icon">
+                        </div>
+                        <div class="service-card-body">
+                            <div class="title-dark">
+                                <h4 class="h4 font-600">Nutrition Counseling</h4>
+                            </div>
+                            <p class="text-lg">Nutrition Counseling was given on your lifestyle, dietary habits, health goals, and medical conditions.</p>
+                        </div>
+                        <div class="service-button">
+                            <div class="service-button-text-wrap">
+                                <span class="service-button-text">View Details</span>
+                                <svg class="service-button-icon" width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Service Card 2 -->
+                    <a href="/services/meal-planning" class="service-widget">
+                        <div class="service-card-icon-wrap">
+                            <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760fc3634bb1be5a0ed546b_service-icon-2.png" 
+                                 alt="Meal Planning Icon" 
+                                 class="service-card-icon">
+                        </div>
+                        <div class="service-card-body">
+                            <div class="title-dark">
+                                <h4 class="h4 font-600">Meal Planning</h4>
+                            </div>
+                            <p class="text-lg">Weekly or monthly meal plans with recipes and shopping lists to fit with the goals you want to achieve.</p>
+                        </div>
+                        <div class="service-button">
+                            <div class="service-button-text-wrap">
+                                <span class="service-button-text">View Details</span>
+                                <svg class="service-button-icon" width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Service Card 3 -->
+                    <a href="/services/weight-management" class="service-widget">
+                        <div class="service-card-icon-wrap">
+                            <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760fcad3897207fb3f534d4_service-icon-3.png" 
+                                 alt="Weight Management Icon" 
+                                 class="service-card-icon">
+                        </div>
+                        <div class="service-card-body">
+                            <div class="title-dark">
+                                <h4 class="h4 font-600">Weight Management</h4>
+                            </div>
+                            <p class="text-lg">Programs focused on sustainable weight loss or maintenance through balanced eating and workout.</p>
+                        </div>
+                        <div class="service-button">
+                            <div class="service-button-text-wrap">
+                                <span class="service-button-text">View Details</span>
+                                <svg class="service-button-icon" width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+<section class="about-section">
+    <div class="container">
+        <div class="about-content-layout">
+            <!-- Image Block -->
+            <div class="about-image-block">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759a7ff2b1cc5e8dd2afc2a_about-img.webp" 
+                     loading="lazy" 
+                     sizes="(max-width: 767px) 92vw, (max-width: 991px) 680px, (max-width: 1439px) 33vw, 652px"
+                     srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759a7ff2b1cc5e8dd2afc2a_about-img-p-500.webp 500w,
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759a7ff2b1cc5e8dd2afc2a_about-img-p-800.webp 800w,
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759a7ff2b1cc5e8dd2afc2a_about-img-p-1080.webp 1080w,
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759a7ff2b1cc5e8dd2afc2a_about-img.webp 1304w" 
+                     alt="Nutritionist helping client with healthy meal planning" 
+                     class="about-image">
+            </div>
+
+            <!-- Content Block -->
+            <div class="about-content-block">
+                <div class="content-title-block">
+                    <div class="badge">Your Health, Our Mission</div>
+                    <h2 class="h2 font-600">
+                        <span class="heading-line-1">Nutrizen,</span>
+                        <span class="heading-line-2">Your Partner in Wellness</span>
+                    </h2>
+                </div>
+
+                <div class="row-gap-40">
+                    <div class="row-gap-24">
+                        <p class="text-lg">Hi, I'm Nutrizen! As a Certified Nutritionist, I specialize in helping individuals overcome challenges related to weight management, digestive health, and achieving a balanced, nutritious lifestyle. I've worked with people from all walks of life who were tired of fad diets and one-size-fits-all approaches to health.</p>
+                        <p class="text-lg">Together, we'll uncover the root causes of your health concerns and create a step-by-step, personalized plan that works for your unique needs, preferences, and goals. Ready to take the first step toward feeling your best?</p>
+                    </div>
+
+                    <div class="primary-fill-button-wrap">
+                        <a href="/contact" class="primary-fill-button">
+                            <span class="button-text-lg">Contact us</span>
+                            <div class="primary-button-bg"></div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asymmetric Background -->
+    <div class="about-background"></div>
+</section>
+
+
+<!-- Benefit Section -->
+<section class="benefit-section">
+    <div class="container">
+        <div class="benefit-content-layout">
+            <!-- Content Block -->
+            <div class="benefit-content-block">
+                <div class="content-head is-benefit">
+                    <div class="content-title-block">
+                        <div class="badge">Why Nutrizen</div>
+                        <h2 class="h2 font-600">Choose Nutrizen, Transform Your Health</h2>
+                    </div>
+                    <p class="text-lg">At Nutrizen, we believe that true health is more than just what you eat—it's about creating a balanced lifestyle that works for you. Here's why Nutrizen is the right choice for your personalized journey.</p>
+                </div>
+
+                <!-- Benefit List -->
+                <div class="benefit-list">
+                    <div class="benefit-list-item">
+                        <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b6819391be6243638b76_tick-01.svg" 
+                             loading="lazy" 
+                             width="24" 
+                             height="24" 
+                             alt="Checkmark"
+                             class="benefit-check-icon">
+                        <div class="text-lg">Personalized Nutrition Plans</div>
+                    </div>
+                    <div class="benefit-list-item">
+                        <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b6819391be6243638b76_tick-01.svg" 
+                             loading="lazy" 
+                             width="24" 
+                             height="24" 
+                             alt="Checkmark"
+                             class="benefit-check-icon">
+                        <div class="text-lg">Expert Guidance and Support</div>
+                    </div>
+                    <div class="benefit-list-item">
+                        <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b6819391be6243638b76_tick-01.svg" 
+                             loading="lazy" 
+                             width="24" 
+                             height="24" 
+                             alt="Checkmark"
+                             class="benefit-check-icon">
+                        <div class="text-lg">Improved Health Outcomes</div>
+                    </div>
+                </div>
+
+                <!-- Button -->
+                <div class="primary-fill-button-wrap">
+                    <a href="/about" class="primary-fill-button">
+                        <span class="button-text-lg">Know more</span>
+                        <div class="primary-button-bg"></div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Image Block -->
+            <div class="benefit-image-block">
+                <img class="benefit-image-1" 
+                     src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b4ac2c12f7e0735f3b_benefit-img-1.webp" 
+                     alt="Healthy food preparation"
+                     loading="lazy"
+                     sizes="(max-width: 479px) 100vw, (max-width: 767px) 44vw, (max-width: 991px) 325px, 335px"
+                     srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b4ac2c12f7e0735f3b_benefit-img-1-p-500.webp 500w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b4ac2c12f7e0735f3b_benefit-img-1.webp 690w">
+                <img class="benefit-image-2" 
+                     src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b40a7bdf696cf002e8_benefit-img-2.webp" 
+                     alt="Nutritionist consultation"
+                     loading="lazy"
+                     sizes="(max-width: 479px) 92vw, (max-width: 767px) 44vw, (max-width: 991px) 325px, 335px"
+                     srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b40a7bdf696cf002e8_benefit-img-2-p-500.webp 500w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759b8b40a7bdf696cf002e8_benefit-img-2.webp 690w">
+            </div>
+        </div>
+    </div>
+
+    <!-- Asymmetric Background (Left Side) -->
+    <div class="benefit-background"></div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-content-layout">
+            <!-- Image Block (Left Side) -->
+            <div class="features-image-block">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group.webp" 
+                     loading="lazy" 
+                     sizes="(max-width: 767px) 92vw, (max-width: 991px) 680px, (max-width: 1439px) 44vw, 606px"
+                     srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group-p-500.webp 500w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group-p-800.webp 800w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group-p-1080.webp 1080w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group-p-1600.webp 1600w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group-p-2000.webp 2000w, 
+                             https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676f999d267ac329382730ff_Mask%20group.webp 2424w" 
+                     alt="Personalized nutrition consultation"
+                     class="features-image">
+            </div>
+
+            <!-- Content Block (Right Side) -->
+            <div class="features-content-block">
+                <div class="content-head is-features">
+                    <div class="content-title-block">
+                        <div class="badge">Science Backed Nutrition</div>
+                        <h2 class="h2 font-600">Personalized Nutrition for Every Stage of Life</h2>
+                    </div>
+                    <p class="text-lg">With science-backed methods and a personalized touch, we create solutions that adapt to your life, ensuring long-term success.</p>
+                </div>
+
+                <!-- Features Widgets -->
+                <div class="features-widget-wrapper">
+                    <!-- Widget 1 -->
+                    <div class="features-widget">
+                        <img width="40" 
+                             height="40" 
+                             alt="Tailored Meal Plans Icon" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759c39ac353440c5aafc505_feature-widget-icon.svg" 
+                             loading="lazy" 
+                             class="features-widget-icon">
+                        <div class="features-widget-body">
+                            <div class="title-dark">
+                                <div class="h5 font-600">Tailored Meal Plans</div>
+                            </div>
+                            <div class="text-default">Custom nutrition strategies designed for your unique lifestyle and goals.</div>
+                        </div>
+                    </div>
+
+                    <!-- Widget 2 -->
+                    <div class="features-widget">
+                        <img width="40" 
+                             height="40" 
+                             alt="Holistic Wellness Icon" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759c5989238c4e4c8cbe34c_feature-widget-icon-2.svg" 
+                             loading="lazy" 
+                             class="features-widget-icon">
+                        <div class="features-widget-body">
+                            <div class="title-dark">
+                                <div class="h5 font-600">Holistic Wellness</div>
+                            </div>
+                            <div class="text-default">Our programs include guidance on exercise, mental well-being and habits.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonial Section -->
+<section class="testimonial-section">
+    <div class="container">
+        <div class="testimonial-layout">
+            <!-- Section Header -->
+            <div class="section-head">
+                <div class="section-title-block">
+                    <div class="badge">Testimonials</div>
+                    <h2 class="h2 font-600">Success Stories from Our Satisfied Clients</h2>
+                </div>
+            </div>
+
+            <!-- Testimonial Cards -->
+            <div class="testimonial-collection-wrapper">
+                <div role="list" class="testimonial-collection-list">
+                    <!-- Card 1 -->
+                    <div role="listitem" class="testimonial-item">
+                        <a href="/case-study/john-d" class="testimonial-card">
+                            <div class="testimonial-card-image-block">
+                                <div class="testimonial-card-image-wrap">
+                                    <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f9617fd73c5458e0b98f0_image.webp" 
+                                         alt="John D. testimonial"
+                                         loading="lazy"
+                                         sizes="(max-width: 767px) 92vw, (max-width: 991px) 328px, (max-width: 1439px) 30vw, 424px"
+                                         srcset="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f9617fd73c5458e0b98f0_image-p-500.webp 500w, 
+                                                 https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f9617fd73c5458e0b98f0_image-p-800.webp 800w, 
+                                                 https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f9617fd73c5458e0b98f0_image.webp 1696w"
+                                         class="testimonial-card-image">
+                                </div>
+                            </div>
+                            <div class="testimonial-card-body">
+                                <div class="testimonial-card-title-block">
+                                    <div class="testimonial-title-dark">
+                                        <div class="h5">John D., Age 32, Achieved His Goals in Just One Month</div>
+                                    </div>
+                                    <p class="text-default">With just 30 days of personalized nutrition guidance and consistent effort, John D. turned his goals into reality, proving that...</p>
+                                </div>
+                                <div class="view-button">
+                                    <div class="button-text">View Full Story</div>
+                                    <img width="16" height="10" alt="" 
+                                         src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675992b5bc21f90656177dd5_arrow-icon.svg" 
+                                         loading="lazy" 
+                                         class="testimonial-redirect-icon">
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div role="listitem" class="testimonial-item">
+                        <a href="/case-study/smiths-transformation" class="testimonial-card">
+                            <div class="testimonial-card-image-block">
+                                <div class="testimonial-card-image-wrap">
+                                    <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6770c39bb48cd7674f4b5c04_Mask%20group%20(1).webp" 
+                                         alt="Smith's transformation testimonial"
+                                         loading="lazy"
+                                         sizes="(max-width: 767px) 92vw, (max-width: 991px) 328px, (max-width: 1439px) 30vw, 424px"
+                                         srcset="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6770c39bb48cd7674f4b5c04_Mask%20group%20(1)-p-500.webp 500w, 
+                                                 https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6770c39bb48cd7674f4b5c04_Mask%20group%20(1).webp 848w"
+                                         class="testimonial-card-image">
+                                </div>
+                            </div>
+                            <div class="testimonial-card-body">
+                                <div class="testimonial-card-title-block">
+                                    <div class="testimonial-title-dark">
+                                        <div class="h5">Smith's Transformation: Two Dress Sizes Smaller and Loving Life Again</div>
+                                    </div>
+                                    <p class="text-default">After years of trying fad diets, I was skeptical about working with a nutritionist. But John's plan was simple, practical, and...</p>
+                                </div>
+                                <div class="view-button">
+                                    <div class="button-text">View Full Story</div>
+                                    <img width="16" height="10" alt="" 
+                                         src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675992b5bc21f90656177dd5_arrow-icon.svg" 
+                                         loading="lazy" 
+                                         class="testimonial-redirect-icon">
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div role="listitem" class="testimonial-item">
+                        <a href="/case-study/marks-success" class="testimonial-card">
+                            <div class="testimonial-card-image-block">
+                                <div class="testimonial-card-image-wrap">
+                                    <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f97caf8f6d5a24f8fe673_image%20(6).webp" 
+                                         alt="Mark's success testimonial"
+                                         loading="lazy"
+                                         sizes="(max-width: 767px) 92vw, (max-width: 991px) 328px, (max-width: 1439px) 30vw, 424px"
+                                         srcset="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f97caf8f6d5a24f8fe673_image%20(6)-p-500.webp 500w, 
+                                                 https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f97caf8f6d5a24f8fe673_image%20(6)-p-800.webp 800w, 
+                                                 https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676f97caf8f6d5a24f8fe673_image%20(6).webp 1696w"
+                                         class="testimonial-card-image">
+                                </div>
+                            </div>
+                            <div class="testimonial-card-body">
+                                <div class="testimonial-card-title-block">
+                                    <div class="testimonial-title-dark">
+                                        <div class="h5">Mark's Success: 20 Pounds Down and a New Lifestyle to Match</div>
+                                    </div>
+                                    <p class="text-default">Mark came to me for help with meal planning and improving my fitness. Not only did I lose 20 pounds in 3 months, but I also...</p>
+                                </div>
+                                <div class="view-button">
+                                    <div class="button-text">View Full Story</div>
+                                    <img width="16" height="10" alt="" 
+                                         src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675992b5bc21f90656177dd5_arrow-icon.svg" 
+                                         loading="lazy" 
+                                         class="testimonial-redirect-icon">
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Button -->
+            <div class="primary-fill-button-wrap">
+                <a href="/successful-stories" class="primary-fill-button">
+                    <span class="button-text-lg">Read Our All Testimonials</span>
+                    <div class="primary-button-bg"></div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Section -->
+<section class="blog-section">
+    <div class="container">
+        <div class="blog-layout">
+            <!-- Section Header -->
+            <div class="section-head">
+                <div class="section-title-block">
+                    <div class="badge">Nutrition Journal</div>
+                    <h2 class="h2 font-600">The Food & Wellness Guide</h2>
+                </div>
+                <p class="text-lg">Stay informed with expert tips, nutrition hacks, and inspiring success stories to support your healthier lifestyle journey.</p>
+            </div>
+
+            <!-- Blog Cards Grid -->
+            <div class="blog-collection-list-wrapper">
+                <div role="list" class="blog-collection-list">
+                    <!-- Blog Card 1 -->
+                    <div role="listitem" class="blog-item">
+                        <div class="blog-card">
+                            <a href="/blog/10-simple-steps" class="blog-card-image-block">
+                                <img loading="lazy" 
+                                     alt="Healthy eating habits" 
+                                     src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/67601f10bdb99ed7bb6df382_67601c776fa5126b688e6b09_675d2474bf09953dd00ade8e_675d21312d9234c7634fd28d_blog-thumbnail.webp" 
+                                     class="blog-card-image">
+                            </a>
+                            <div class="blog-card-info">
+                                <div class="blog-card-meta">
+                                    <a href="/blog-categories/diet" class="blog-card-category">
+                                        <span class="text-default">Diet</span>
+                                    </a>
+                                    <div class="dot"></div>
+                                    <span class="text-default">September 15, 2024</span>
+                                </div>
+                                <a href="/blog/10-simple-steps" class="blog-card-title-block">
+                                    <h4 class="h4">10 Simple Steps to Kickstart a Healthier Eating Habit</h4>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blog Card 2 -->
+                    <div role="listitem" class="blog-item">
+                        <div class="blog-card">
+                            <a href="/blog/nutrition-mental-health" class="blog-card-image-block">
+                                <img loading="lazy" 
+                                     alt="Nutrition and mental health" 
+                                     src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760202f10470581a907551e_blog-thumbnail-2.webp" 
+                                     sizes="(max-width: 479px) 88vw, (max-width: 767px) 418px, (max-width: 991px) 42vw, 30vw"
+                                     srcset="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760202f10470581a907551e_blog-thumbnail-2-p-500.webp 500w, 
+                                             https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760202f10470581a907551e_blog-thumbnail-2-p-800.webp 800w, 
+                                             https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760202f10470581a907551e_blog-thumbnail-2.webp 836w" 
+                                     class="blog-card-image">
+                            </a>
+                            <div class="blog-card-info">
+                                <div class="blog-card-meta">
+                                    <a href="/blog-categories/food" class="blog-card-category">
+                                        <span class="text-default">Food</span>
+                                    </a>
+                                    <div class="dot"></div>
+                                    <span class="text-default">September 11, 2024</span>
+                                </div>
+                                <a href="/blog/nutrition-mental-health" class="blog-card-title-block">
+                                    <h4 class="h4">The Connection Between Nutrition and Mental Health</h4>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blog Card 3 -->
+                    <div role="listitem" class="blog-item">
+                        <div class="blog-card">
+                            <a href="/blog/evolution-of-fitness" class="blog-card-image-block">
+                                <img loading="lazy" 
+                                     alt="Evolution of fitness" 
+                                     src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676020b09c27483f620bb9f1_blog-thumbnail-3.webp" 
+                                     sizes="(max-width: 479px) 88vw, (max-width: 767px) 418px, (max-width: 991px) 42vw, 30vw"
+                                     srcset="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676020b09c27483f620bb9f1_blog-thumbnail-3-p-500.webp 500w, 
+                                             https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676020b09c27483f620bb9f1_blog-thumbnail-3-p-800.webp 800w, 
+                                             https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/676020b09c27483f620bb9f1_blog-thumbnail-3.webp 836w" 
+                                     class="blog-card-image">
+                            </a>
+                            <div class="blog-card-info">
+                                <div class="blog-card-meta">
+                                    <a href="/blog-categories/fitness" class="blog-card-category">
+                                        <span class="text-default">Fitness</span>
+                                    </a>
+                                    <div class="dot"></div>
+                                    <span class="text-default">September 9, 2024</span>
+                                </div>
+                                <a href="/blog/evolution-of-fitness" class="blog-card-title-block">
+                                    <h4 class="h4">The Evolution of Fitness: Exploring Historical Trends</h4>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-layout">
+            <!-- Section Header -->
+            <div class="section-head is-cta">
+                <div class="section-title-block">
+                    <div class="badge">Discover tailored plans</div>
+                    <h2 class="display-2 font-berkshire">Reach Health Goals with&nbsp;Nutrition</h2>
+                </div>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="primary-fill-button-wrap">
+                <a href="/contact" class="primary-fill-button">
+                    <span class="button-text-lg">Book An Appointment</span>
+                    <div class="primary-button-bg"></div>
+                </a>
+            </div>
+
+            <!-- Decorative Elements -->
+            <div class="cta-decorative-block">
+                <!-- Avocado - Left Side -->
+                <div class="cta-decorative cta-avocado">
+                    <img sizes="(max-width: 479px) 150px, (max-width: 767px) 200px, (max-width: 991px) 280px, 357px" 
+                         srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6770c1a33f51743692ff64b6_avocado-slice-isolated-white%201-p-500.webp 500w, 
+                                 https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6770c1a33f51743692ff64b6_avocado-slice-isolated-white%201-p-800.webp 800w, 
+                                 https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6770c1a33f51743692ff64b6_avocado-slice-isolated-white%201.webp 962w" 
+                         alt="Avocado slice" 
+                         src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6770c1a33f51743692ff64b6_avocado-slice-isolated-white%201.webp" 
+                         loading="lazy">
+                </div>
+
+                <!-- Strawberry - Right Side -->
+                <div class="cta-decorative cta-strawberry">
+                    <img sizes="(max-width: 479px) 180px, (max-width: 767px) 250px, (max-width: 991px) 320px, 413px" 
+                         srcset="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675983f20b549bc94731c2d5_strawberry-p-500.webp 500w, 
+                                 https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675983f20b549bc94731c2d5_strawberry.webp 742w" 
+                         alt="Strawberry" 
+                         src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675983f20b549bc94731c2d5_strawberry.webp" 
+                         loading="lazy">
+                </div>
+
+                <!-- Green Leaves - Left Side -->
+                <div class="cta-decorative cta-leaves-left">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759864e5f6bae487081d4ef_top-view-frame-with-green-leaves%201.svg" 
+                         alt="Green leaves" 
+                         loading="lazy">
+                </div>
+
+                <!-- Green Leaves - Right Side -->
+                <div class="cta-decorative cta-leaves-right">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675986d998aec26d74c31788_top-view-frame-with-green%202.svg" 
+                         alt="Green leaves" 
+                         loading="lazy">
+                </div>
+
+                <!-- Eclipse Circle 1 - Top Right -->
+                <div class="cta-decorative cta-eclipse-1">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/67598aa92c61e78ae0e8ceec_hero-eclipse-1.webp" 
+                         alt="" 
+                         loading="lazy">
+                </div>
+
+                <!-- Eclipse Circle 2 - Bottom Left -->
+                <div class="cta-decorative cta-eclipse-2">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987f592aad76387d7f61a_hero-eclipse-3.svg" 
+                         alt="" 
+                         loading="lazy">
+                </div>
+                
+
+                <!-- Eclipse Circle 3 - Top Left -->
+                <div class="cta-decorative cta-eclipse-3">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e3f784913c7fea9abd_hero-eclipse-5.svg" 
+                         alt="" 
+                         loading="lazy">
+                </div>
+
+                <!-- Eclipse Circle 4 - Bottom Right -->
+                <div class="cta-decorative cta-eclipse-4">
+                    <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e45cfdde83519d1baa_hero-eclipse-6.svg" 
+                         alt="" 
+                         loading="lazy">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Section -->
+<footer class="footer-section">
+    
+    <!-- Social Links Section (Green Background) -->
+    <div class="footer-social-section">
+        <div class="container">
+            <div class="footer-social-link-wrapper">
+                <div class="social-link-wrapper-1st-row">
+                    <a href="https://web.facebook.com/" target="_blank" class="footer-social-link-wrap">
+                        <img width="20" height="20" alt="Facebook" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675931be48143bd8073dde12_Vector.svg" 
+                             loading="lazy" 
+                             class="footer-social-icon">
+                        <div class="text-lg">Facebook</div>
+                    </a>
+                    <a href="https://www.instagram.com/" target="_blank" class="footer-social-link-wrap border-none-tab">
+                        <img width="20" height="20" alt="Instagram" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675d42b4676a4799a5e01881_instagram%20hover.svg" 
+                             loading="lazy" 
+                             class="footer-social-icon">
+                        <div class="text-lg">Instagram</div>
+                    </a>
+                </div>
+                <div class="social-link-wrapper-2nd-row">
+                    <a href="https://www.x.com/" target="_blank" class="footer-social-link-wrap">
+                        <img width="20" height="20" alt="X" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676bc91c159480e6346bd37f_x-w.svg" 
+                             loading="lazy" 
+                             class="footer-social-icon">
+                        <div class="text-lg">X</div>
+                    </a>
+                    <a href="https://www.linkedin.com/" target="_blank" class="footer-social-link-wrap last-child">
+                        <img width="20" height="20" alt="LinkedIn" 
+                             src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675a64d1a152c1fa8f028706_in.svg" 
+                             loading="lazy" 
+                             class="footer-social-icon">
+                        <div class="text-lg">Linkedin</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Footer Content (White Background) -->
+    <div class="footer-main-section">
+        <div class="container">
+            <div class="footer-content-wrap">
+                <!-- Company Description Block -->
+                <div class="footer-company-description-block">
+                    <div class="footer-about-content-wrapper">
+                        <a href="/" class="footer-logo">
+                            <img width="170" height="35" alt="logo" 
+                                 src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/676aa9bd495e6916741ac182_footer-logo.svg" 
+                                 loading="lazy">
+                        </a>
+                        <div class="text-lg">Empowering your health journey, our company provides science-backed nutrition.</div>
+                    </div>
+                </div>
+
+                <!-- Contact & Visit Block -->
+                <div class="footer-contact-menu-block">
+                    <!-- Contact Us -->
+                    <div class="footer-menu-block">
+                        <div class="title-dark">
+                            <div class="h5">Contact us</div>
+                        </div>
+                        <div class="footer-menu-two">
+                            <a href="tel:+234356435" class="footer-redirect-link">
+                                <div class="text-lg">+23 4356 (435)</div>
+                            </a>
+                            <a href="mailto:office@nutrigen.com" class="footer-redirect-link">
+                                <div class="text-lg">office@nutrigen.com</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Visit Us -->
+                    <div class="footer-menu-block">
+                        <div class="title-dark">
+                            <div class="h5">Visit us</div>
+                        </div>
+                        <div class="footer-menu-two">
+                            <a href="https://maps.app.goo.gl/6agFt6y7NKV4ViKj9" target="_blank" class="footer-redirect-link">
+                                <div class="text-lg">2345 Onk Drive, Pittsburgh, New York</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company Menu Block -->
+                <div class="footer-menu-block">
+                    <div class="title-dark">
+                        <div class="h5">Company</div>
+                    </div>
+                    <div class="footer-menu">
+                        <a href="/" class="footer-redirect-link">
+                            <div class="text-lg">Home</div>
+                        </a>
+                        <a href="/about" class="footer-redirect-link">
+                            <div class="text-lg">About Us</div>
+                        </a>
+                        <a href="/services" class="footer-redirect-link">
+                            <div class="text-lg">Services</div>
+                        </a>
+                        <a href="/blog" class="footer-redirect-link">
+                            <div class="text-lg">Blog</div>
+                        </a>
+                        <a href="/faq" class="footer-redirect-link">
+                            <div class="text-lg">FAQ</div>
+                        </a>
+                        <a href="/license" class="footer-redirect-link">
+                            <div class="text-lg">Licenses</div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Newsletter Block -->
+                <div class="newsletter-block">
+                    <div class="title-dark">
+                        <div class="h5">Newsletter</div>
+                    </div>
+                    <div class="text-lg">Join our mailing list! Be the first to hear about new campaigns, fun quizzes, new blog posts,</div>
+                    <div class="w-form">
+                        <form id="newsletter-form" name="newsletter-form" method="get" class="newsletter-form">
+                            <div class="newsletter-text-field-wrap">
+                                <img width="24" height="24" alt="" 
+                                     src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675a8b4d06908dfd29393f6e_mail-01.svg" 
+                                     loading="lazy" 
+                                     class="newsletter-text-field-icon">
+                                <input class="newsletter-text-field" 
+                                       maxlength="256" 
+                                       name="email" 
+                                       placeholder="Email Address" 
+                                       type="email" 
+                                       id="newsletter-email" 
+                                       required>
+                            </div>
+                            <div class="submit-button-wrap">
+                                <input type="submit" class="submit-button" value="">
+                                <img width="24" height="24" alt="" 
+                                     src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675a8a927e0ef8e03fd27d5a_arrow-right-02-sharp.svg" 
+                                     loading="lazy" 
+                                     class="submit-button-icon">
+                            </div>
+                        </form>
+                        <div class="success-message">
+                            <div>Thank you! Your submission has been received!</div>
+                        </div>
+                        <div class="error-message">
+                            <div>Oops! Something went wrong while submitting the form.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright Block -->
+            <div class="footer-copyright-block">
+                <div class="footer-copyright-text-wrap">
+                    <div class="text-default">© Copyright 2025, All Rights Reserved by <a href="https://www.uimile.com/" target="_blank" class="text-color-primary">UiMile</a>.</div>
+                    <div class="text-default">Powered By <a href="https://webflow.com" target="_blank" class="text-color-primary">Webflow</a></div>
+                </div>
+                <div class="footer-copyright-link-wrapper">
+                    <a href="/privacy-policy" class="footer-redirect-link">
+                        <div class="text-default">Privacy Policy</div>
+                    </a>
+                    <a href="/terms-and-conditions" class="footer-redirect-link">
+                        <div class="text-default">Terms &amp; Conditions</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

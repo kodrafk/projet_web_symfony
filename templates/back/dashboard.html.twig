@@ -1,0 +1,28 @@
+{% extends 'back/base.html.twig' %}
+
+{% block title %}Tableau de bord{% endblock %}
+{% block breadcrumb %}Tableau de bord{% endblock %}
+
+{% block content %}
+<h1 class="admin-page-title">Tableau de bord</h1>
+<p class="admin-page-subtitle">{{ site_name|default('Nutri Coach Pro') }}</p>
+
+<div class="admin-card">
+    <h2 class="admin-card-title">Accès rapide</h2>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="{{ path('admin_ingredient_index') }}" class="admin-btn admin-btn-primary">🥕 Ingrédients</a>
+        <a href="{{ path('admin_recette_index') }}" class="admin-btn admin-btn-primary">🍽️ Recettes</a>
+    </div>
+</div>
+
+<div class="admin-stats-grid">
+    <div class="admin-stat-card">
+        <div class="admin-stat-value">0</div>
+        <div class="admin-stat-label">Ingrédients</div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-value">0</div>
+        <div class="admin-stat-label">Recettes</div>
+    </div>
+</div>
+{% endblock %}

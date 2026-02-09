@@ -1,0 +1,67 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Nutri Coach Pro - Nutrition & Bien-être{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content-block">
+                <div class="hero-title-block">
+                    <div class="hero-title-wrap">
+                        <h1 class="display-1">Fuel Your Life with Nutrition</h1>
+                    </div>
+                    <div class="hero-text-wrap">
+                        <p class="text-xl">Our nutrition counseling helps you make lasting, healthy changes. Boost energy, manage weight, and feel better with our expert guidance.</p>
+                    </div>
+                </div>
+                <a href="{{ path('app_contact') }}" class="primary-fill-button">
+                    <span class="button-text">Book Appointment</span>
+                    <div class="primary-button-bg"></div>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-decorative-group">
+            <div class="hero-decorative hero-decorative-one">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/67597df37a4d2ed3e8663b94_lemon.webp" alt="Lemon" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-two">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675983f20b549bc94731c2d5_strawberry.webp" alt="Strawberry" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-three">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/67598aa92c61e78ae0e8ceec_hero-eclipse-1.webp" alt="" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-four">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/6759864e5f6bae487081d4ef/top-view-frame-with-green-leaves%201.svg" alt="" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-five">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987f592aad76387d7f61a_hero-eclipse-3.svg" alt="" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-six">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675986d998aec26d74c31788/top-view-frame-with-green%202.svg" alt="" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-seven">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e3f784913c7fea9abd_hero-eclipse-5.svg" alt="" loading="lazy">
+            </div>
+            <div class="hero-decorative hero-decorative-eight">
+                <img src="https://cdn.prod.website-files.com/675931be48143bd8073dddc4/675987e45cfdde83519d1baa_hero-eclipse-6.svg" alt="" loading="lazy">
+            </div>
+        </div>
+
+        <div class="bg-gradient-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+    </section>
+
+    {% include 'front/home/_services.html.twig' %}
+    {% include 'front/home/_about.html.twig' %}
+    {% include 'front/home/_benefit.html.twig' %}
+    {% include 'front/home/_features.html.twig' %}
+    {% include 'front/home/_testimonial.html.twig' %}
+    {% include 'front/home/_blog.html.twig' %}
+    {% include 'front/home/_cta.html.twig' %}
+    {% include 'front/home/_footer.html.twig' %}
+{% endblock %}

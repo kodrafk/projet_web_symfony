@@ -1,0 +1,657 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Ingrédients - Ma Cuisine | Nutri Coach Pro{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ asset('frontoffice/css/ingredient.css') }}">
+
+{# ═══════ LOOKUP MAPS ═══════ #}
+{% set categoryLabels = {
+    'legumes':          '🥬 Légumes',
+    'fruits':           '🍎 Fruits',
+    'viandes_poissons': '🍖 Viandes & Poissons',
+    'prod_laitiers':    '🥛 Produits laitiers',
+    'epicerie':         '🧂 Épicerie',
+    'congeles':         '🧊 Congelés',
+    'boissons':         '🥤 Boissons',
+    'condiments':       '🌶️ Condiments',
+} %}
+{% set unitLabels = {
+    'g': 'g', 'kg': 'kg', 'ml': 'ml', 'l': 'l', 'pcs': 'pièces'
+} %}
+
+<section class="ingredient-section">
+    <div class="container">
+
+        {# ══════════ FLASH MESSAGES ══════════ #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        {# ══════════ HEADER ══════════ #}
+        <div class="ingredient-header">
+            <div class="header-left">
+                <div class="breadcrumb">
+                    <a href="{{ path('app_cuisine') }}" class="breadcrumb-link">Ma Cuisine</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Ingrédients</span>
+                </div>
+                <h1 class="page-title">Gestion des Ingrédients</h1>
+                <p class="page-subtitle">Organisez votre stock alimentaire de manière intelligente</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="open-add-modal" class="add-ingredient-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Ajouter un ingrédient
+                </button>
+            </div>
+        </div>
+
+        {# ══════════════════════════════════════════ #}
+        {# ═══════════ STATISTIQUES ═════════════════ #}
+        {# ══════════════════════════════════════════ #}
+        <div class="stats-grid">
+            {# ── Total en stock ── #}
+            <div class="stat-card stat-total">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 7L12 3L4 7M20 7L12 11M20 7V17L12 21M12 11L4 7M12 11V21M4 7V17L12 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.total }}</span>
+                    <span class="stat-label">Ingrédients en stock</span>
+                </div>
+            </div>
+
+            {# ── Catégories utilisées ── #}
+            <div class="stat-card stat-categories">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 4H10V10H4V4ZM14 4H20V10H14V4ZM4 14H10V20H4V14ZM14 14H20V20H14V14Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.categories }}</span>
+                    <span class="stat-label">Catégories</span>
+                </div>
+            </div>
+
+            {# ── Proches péremption ── #}
+            <div class="stat-card stat-expiring">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 6V12L16 14M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.expiring }}</span>
+                    <span class="stat-label">Proches péremption</span>
+                </div>
+            </div>
+
+            {# ── Expirés ── #}
+            <div class="stat-card stat-expired">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 9V13M12 17H12.01M5.07183 19H18.9282C20.4678 19 21.4301 17.3333 20.6603 16L13.7321 4C12.9623 2.66667 11.0377 2.66667 10.2679 4L3.33975 16C2.56995 17.3333 3.53223 19 5.07183 19Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.expired }}</span>
+                    <span class="stat-label">Expirés</span>
+                </div>
+            </div>
+
+            {# ── Stock faible ── #}
+            <div class="stat-card stat-low">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M13 17H18M6 7V17H6.01M10 7V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="2" y="3" width="20" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.lowStock }}</span>
+                    <span class="stat-label">Stock faible</span>
+                </div>
+            </div>
+
+            {# ── En rupture ── #}
+            <div class="stat-card stat-out">
+                <div class="stat-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-number">{{ stats.outOfStock }}</span>
+                    <span class="stat-label">En rupture</span>
+                </div>
+            </div>
+        </div>
+
+        {# ══════════════════════════════════════════════ #}
+        {# ═══════════ BARRE RECHERCHE + TRI ═══════════ #}
+        {# ══════════════════════════════════════════════ #}
+        <div class="control-bar">
+            <form method="get" action="{{ path('app_cuisine_ingredients') }}" class="search-filter-form">
+
+                {# ── Recherche par nom ── #}
+                <div class="search-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    <input type="text"
+                           name="q"
+                           value="{{ currentSearch }}"
+                           placeholder="Rechercher un ingrédient...">
+                </div>
+
+                {# ── Filtre catégorie ── #}
+                <div class="filter-group">
+                    <select name="category" class="filter-select">
+                        <option value="">Toutes catégories</option>
+                        {% for value, label in categoryLabels %}
+                            <option value="{{ value }}"
+                                {% if currentCategory == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    {# ── Tri ── #}
+                    <select name="sort" class="filter-select" id="sort-select">
+                        <option value="nom"             {% if currentSort == 'nom'             and currentOrder == 'ASC'  %}selected{% endif %}>Nom (A → Z)</option>
+                        <option value="nom_desc"        {% if currentSort == 'nom'             and currentOrder == 'DESC' %}selected{% endif %}>Nom (Z → A)</option>
+                        <option value="quantite"        {% if currentSort == 'quantite'        and currentOrder == 'ASC'  %}selected{% endif %}>Quantité (↑ faible)</option>
+                        <option value="quantite_desc"   {% if currentSort == 'quantite'        and currentOrder == 'DESC' %}selected{% endif %}>Quantité (↓ élevée)</option>
+                        <option value="datePeremption"      {% if currentSort == 'datePeremption' and currentOrder == 'ASC'  %}selected{% endif %}>Péremption (proche)</option>
+                        <option value="datePeremption_desc" {% if currentSort == 'datePeremption' and currentOrder == 'DESC' %}selected{% endif %}>Péremption (lointaine)</option>
+                        <option value="categorie"       {% if currentSort == 'categorie'       and currentOrder == 'ASC'  %}selected{% endif %}>Catégorie (A → Z)</option>
+                    </select>
+
+                    {# Champ caché pour l'ordre #}
+                    <input type="hidden" name="order" id="order-input" value="{{ currentOrder }}">
+                </div>
+
+                {# ── Bouton rechercher ── #}
+                <button type="submit" class="search-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    Rechercher
+                </button>
+
+                {# ── Bouton réinitialiser (si filtre actif) ── #}
+                {% if currentSearch or currentCategory or currentSort != 'nom' or currentOrder != 'ASC' %}
+                    <a href="{{ path('app_cuisine_ingredients') }}" class="reset-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Réinitialiser
+                    </a>
+                {% endif %}
+            </form>
+
+            {# ── Résumé recherche ── #}
+            {% if currentSearch or currentCategory %}
+                <div class="search-summary">
+                    <span>{{ ingredients|length }} résultat(s)</span>
+                    {% if currentSearch %}
+                        <span class="search-tag">
+                            Nom : « {{ currentSearch }} »
+                        </span>
+                    {% endif %}
+                    {% if currentCategory %}
+                        <span class="search-tag">
+                            {{ categoryLabels[currentCategory] ?? currentCategory }}
+                        </span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {# ══════════════════════════════════════════ #}
+        {# ═══════════ TABLEAU INGRÉDIENTS ═════════ #}
+        {# ══════════════════════════════════════════ #}
+        <div class="ingredients-table-container">
+
+            {% if ingredients|length > 0 %}
+            <table class="ingredients-table">
+                <thead>
+                    <tr>
+                        {# En-têtes cliquables pour tri rapide #}
+                        <th class="col-name">
+                            <a href="{{ path('app_cuisine_ingredients', {
+                                q: currentSearch,
+                                category: currentCategory,
+                                sort: 'nom',
+                                order: (currentSort == 'nom' and currentOrder == 'ASC') ? 'DESC' : 'ASC'
+                            }) }}" class="th-sort-link {% if currentSort == 'nom' %}active{% endif %}">
+                                Nom
+                                {% if currentSort == 'nom' %}
+                                    <span class="sort-arrow">{{ currentOrder == 'ASC' ? '↑' : '↓' }}</span>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th class="col-category">
+                            <a href="{{ path('app_cuisine_ingredients', {
+                                q: currentSearch,
+                                category: currentCategory,
+                                sort: 'categorie',
+                                order: (currentSort == 'categorie' and currentOrder == 'ASC') ? 'DESC' : 'ASC'
+                            }) }}" class="th-sort-link {% if currentSort == 'categorie' %}active{% endif %}">
+                                Catégorie
+                                {% if currentSort == 'categorie' %}
+                                    <span class="sort-arrow">{{ currentOrder == 'ASC' ? '↑' : '↓' }}</span>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th class="col-quantity">
+                            <a href="{{ path('app_cuisine_ingredients', {
+                                q: currentSearch,
+                                category: currentCategory,
+                                sort: 'quantite',
+                                order: (currentSort == 'quantite' and currentOrder == 'ASC') ? 'DESC' : 'ASC'
+                            }) }}" class="th-sort-link {% if currentSort == 'quantite' %}active{% endif %}">
+                                Quantité
+                                {% if currentSort == 'quantite' %}
+                                    <span class="sort-arrow">{{ currentOrder == 'ASC' ? '↑' : '↓' }}</span>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th class="col-expiration">
+                            <a href="{{ path('app_cuisine_ingredients', {
+                                q: currentSearch,
+                                category: currentCategory,
+                                sort: 'datePeremption',
+                                order: (currentSort == 'datePeremption' and currentOrder == 'ASC') ? 'DESC' : 'ASC'
+                            }) }}" class="th-sort-link {% if currentSort == 'datePeremption' %}active{% endif %}">
+                                Péremption
+                                {% if currentSort == 'datePeremption' %}
+                                    <span class="sort-arrow">{{ currentOrder == 'ASC' ? '↑' : '↓' }}</span>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th class="col-status">Statut</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ing in ingredients %}
+                        {# ── Calcul statut ── #}
+                        {% set status = 'ok' %}
+                        {% set statusLabel = '— Aucune date' %}
+                        {% if ing.datePeremption %}
+                            {% set now  = "now"|date("U") %}
+                            {% set exp  = ing.datePeremption|date("U") %}
+                            {% set diff = ((exp - now) / 86400)|round(0, 'floor') %}
+                            {% if diff < 0 %}
+                                {% set status = 'expired' %}
+                                {% set statusLabel = '❌ Expiré' %}
+                            {% elseif diff <= 3 %}
+                                {% set status = 'expiring' %}
+                                {% set statusLabel = '⚠️ ' ~ diff ~ 'j restant(s)' %}
+                            {% else %}
+                                {% set status = 'ok' %}
+                                {% set statusLabel = '✅ ' ~ diff ~ ' jours' %}
+                            {% endif %}
+                        {% endif %}
+
+                        {# ── Détection stock faible ── #}
+                        {% set stockClass = '' %}
+                        {% if ing.quantite == 0 %}
+                            {% set stockClass = 'qty-out' %}
+                        {% elseif (ing.unite == 'pcs' and ing.quantite <= 3)
+                              or (ing.unite in ['g','ml'] and ing.quantite <= 100)
+                              or (ing.unite in ['kg','l'] and ing.quantite <= 0.5) %}
+                            {% set stockClass = 'qty-low' %}
+                        {% endif %}
+
+                        <tr class="ingredient-row status-{{ status }}">
+                            <td class="col-name">
+                                {% if ing.image %}
+                                    <img src="{{ ing.image }}" alt="" class="ingredient-thumb">
+                                {% endif %}
+                                <strong>{{ ing.nom }}</strong>
+                                {% if ing.notes %}
+                                    <span class="ingredient-note-icon" title="{{ ing.notes }}">📝</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-category">
+                                <span class="category-badge cat-{{ ing.categorie }}">
+                                    {{ categoryLabels[ing.categorie] ?? ing.categorie }}
+                                </span>
+                            </td>
+                            <td class="col-quantity">
+                                <span class="{{ stockClass }}">
+                                    {{ ing.quantite }} {{ unitLabels[ing.unite] ?? ing.unite }}
+                                </span>
+                            </td>
+                            <td class="col-expiration">
+                                {{ ing.datePeremption ? ing.datePeremption|date('d/m/Y') : '—' }}
+                            </td>
+                            <td class="col-status">
+                                <span class="status-badge status-{{ status }}">{{ statusLabel }}</span>
+                            </td>
+                            <td class="col-actions">
+                                <div class="action-buttons">
+                                    <button type="button"
+                                        class="action-btn edit-btn"
+                                        title="Modifier"
+                                        data-id="{{ ing.id }}"
+                                        data-nom="{{ ing.nom }}"
+                                        data-categorie="{{ ing.categorie }}"
+                                        data-quantite="{{ ing.quantite }}"
+                                        data-unite="{{ ing.unite }}"
+                                        data-date-peremption="{{ ing.datePeremption ? ing.datePeremption|date('Y-m-d') : '' }}"
+                                        data-notes="{{ ing.notes|default('') }}"
+                                        data-image="{{ ing.image|default('') }}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M11 4H4C3.44772 4 3 4.44772 3 5V20C3 20.5523 3.44772 21 4 21H18C18.5523 21 19 20.5523 19 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M18.5 2.5C18.8978 2.10217 19.4374 1.87868 20 1.87868C20.5626 1.87868 21.1022 2.10217 21.5 2.5C21.8978 2.89782 22.1213 3.43739 22.1213 4C22.1213 4.56261 21.8978 5.10217 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z" stroke="currentColor" stroke-width="2"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                        class="action-btn delete-btn"
+                                        title="Supprimer"
+                                        data-id="{{ ing.id }}"
+                                        data-nom="{{ ing.nom }}"
+                                        data-url="{{ path('app_cuisine_ingredient_delete', {'id': ing.id}) }}"
+                                        data-token="{{ csrf_token('delete' ~ ing.id) }}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M10 11V17M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h3>Aucun ingrédient trouvé</h3>
+                    {% if currentSearch or currentCategory %}
+                        <p>Aucun résultat pour votre recherche</p>
+                        <a href="{{ path('app_cuisine_ingredients') }}" class="add-first-btn">
+                            Voir tous les ingrédients
+                        </a>
+                    {% else %}
+                        <p>Commencez par ajouter votre premier ingrédient</p>
+                        <button type="button" id="add-first-btn" class="add-first-btn">
+                            Ajouter un ingrédient
+                        </button>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+
+{# ═══════ MODAL AJOUTER ═══════ #}
+<div id="ingredient-modal"
+     class="modal {% if showModal %}active{% endif %}"
+     aria-hidden="{{ showModal ? 'false' : 'true' }}">
+    <div class="modal-overlay" data-close-modal="add"></div>
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2>Ajouter un ingrédient</h2>
+            <button type="button" class="modal-close" data-close-modal="add" aria-label="Fermer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            {% if ingredientForm.vars.submitted and not ingredientForm.vars.valid %}
+                <div class="alert alert-danger">⚠️ Veuillez corriger les erreurs ci-dessous.</div>
+            {% endif %}
+            {{ form_start(ingredientForm, {
+                'action': path('app_cuisine_ingredient_add'),
+                'method': 'POST',
+                'attr': { 'class': 'modal-form', 'novalidate': 'novalidate' }
+            }) }}
+                <div class="form-grid">
+                    <div class="form-group {% if ingredientForm.nom.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.nom) }}
+                        {{ form_widget(ingredientForm.nom, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(ingredientForm.nom) }}</div>
+                    </div>
+                    <div class="form-group {% if ingredientForm.categorie.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.categorie) }}
+                        {{ form_widget(ingredientForm.categorie, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(ingredientForm.categorie) }}</div>
+                    </div>
+                    <div class="form-group {% if ingredientForm.quantite.vars.errors|length or ingredientForm.unite.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.quantite) }}
+                        <div class="quantity-input">
+                            {{ form_widget(ingredientForm.quantite, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_widget(ingredientForm.unite, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        <div class="field-errors">
+                            {{ form_errors(ingredientForm.quantite) }}
+                            {{ form_errors(ingredientForm.unite) }}
+                        </div>
+                    </div>
+                    <div class="form-group {% if ingredientForm.datePeremption.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.datePeremption) }}
+                        {{ form_widget(ingredientForm.datePeremption, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(ingredientForm.datePeremption) }}</div>
+                    </div>
+                    <div class="form-group form-group--full {% if ingredientForm.notes.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.notes) }}
+                        {{ form_widget(ingredientForm.notes, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(ingredientForm.notes) }}</div>
+                    </div>
+                    <div class="form-group form-group--full {% if ingredientForm.image.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(ingredientForm.image) }}
+                        {{ form_widget(ingredientForm.image, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(ingredientForm.image) }}</div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="add">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer</button>
+                </div>
+            {{ form_end(ingredientForm) }}
+        </div>
+    </div>
+</div>
+
+
+{# ═══════ MODAL MODIFIER ═══════ #}
+<div id="edit-modal"
+     class="modal {% if showEditModal %}active{% endif %}"
+     aria-hidden="{{ showEditModal ? 'false' : 'true' }}">
+    <div class="modal-overlay" data-close-modal="edit"></div>
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2>Modifier l'ingrédient</h2>
+            <button type="button" class="modal-close" data-close-modal="edit" aria-label="Fermer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            {% if editForm.vars.submitted and not editForm.vars.valid %}
+                <div class="alert alert-danger">⚠️ Veuillez corriger les erreurs ci-dessous.</div>
+            {% endif %}
+            {{ form_start(editForm, {
+                'action': path('app_cuisine_ingredient_edit', {'id': editIngredientId|default(0)}),
+                'method': 'POST',
+                'attr': { 'class': 'modal-form', 'novalidate': 'novalidate', 'id': 'edit-ingredient-form' }
+            }) }}
+                <div class="form-grid">
+                    <div class="form-group {% if editForm.nom.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.nom) }}
+                        {{ form_widget(editForm.nom, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(editForm.nom) }}</div>
+                    </div>
+                    <div class="form-group {% if editForm.categorie.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.categorie) }}
+                        {{ form_widget(editForm.categorie, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(editForm.categorie) }}</div>
+                    </div>
+                    <div class="form-group {% if editForm.quantite.vars.errors|length or editForm.unite.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.quantite) }}
+                        <div class="quantity-input">
+                            {{ form_widget(editForm.quantite, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_widget(editForm.unite, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        <div class="field-errors">
+                            {{ form_errors(editForm.quantite) }}
+                            {{ form_errors(editForm.unite) }}
+                        </div>
+                    </div>
+                    <div class="form-group {% if editForm.datePeremption.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.datePeremption) }}
+                        {{ form_widget(editForm.datePeremption, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(editForm.datePeremption) }}</div>
+                    </div>
+                    <div class="form-group form-group--full {% if editForm.notes.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.notes) }}
+                        {{ form_widget(editForm.notes, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(editForm.notes) }}</div>
+                    </div>
+                    <div class="form-group form-group--full {% if editForm.image.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(editForm.image) }}
+                        {{ form_widget(editForm.image, {'attr': {'class': 'form-control'}}) }}
+                        <div class="field-errors">{{ form_errors(editForm.image) }}</div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="edit">Annuler</button>
+                    <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+                </div>
+            {{ form_end(editForm) }}
+        </div>
+    </div>
+</div>
+
+
+{# ═══════ MODAL SUPPRIMER ═══════ #}
+<div id="delete-modal" class="modal" aria-hidden="true">
+    <div class="modal-overlay" data-close-modal="delete"></div>
+    <div class="modal-container modal-container--small">
+        <div class="modal-header modal-header--danger">
+            <h2>Confirmer la suppression</h2>
+            <button type="button" class="modal-close" data-close-modal="delete" aria-label="Fermer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="delete-warning">
+                <div class="delete-warning-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 9V13M12 17H12.01M5.07183 19H18.9282C20.4678 19 21.4301 17.3333 20.6603 16L13.7321 4C12.9623 2.66667 11.0377 2.66667 10.2679 4L3.33975 16C2.56995 17.3333 3.53223 19 5.07183 19Z" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p>Êtes-vous sûr de vouloir supprimer l'ingrédient :</p>
+                <p class="delete-ingredient-name" id="delete-ingredient-name"></p>
+                <p class="delete-notice">⚠️ Cette action est irréversible.</p>
+            </div>
+            <form id="delete-form" method="post" action="">
+                <input type="hidden" name="_token" id="delete-csrf-token" value="">
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" data-close-modal="delete">Annuler</button>
+                    <button type="submit" class="btn-danger">Oui, supprimer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{# ═══════ JAVASCRIPT ═══════ #}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function openModal(m) { m.classList.add('active'); m.setAttribute('aria-hidden','false'); }
+    function closeModal(m) { m.classList.remove('active'); m.setAttribute('aria-hidden','true'); }
+
+    var addModal    = document.getElementById('ingredient-modal');
+    var editModal   = document.getElementById('edit-modal');
+    var deleteModal = document.getElementById('delete-modal');
+
+    /* ── Ouvrir modal AJOUTER ── */
+    document.querySelectorAll('#open-add-modal, #add-first-btn').forEach(function(b){
+        b.addEventListener('click', function(){ openModal(addModal); });
+    });
+
+    /* ── Ouvrir modal MODIFIER ── */
+    var editForm = document.getElementById('edit-ingredient-form');
+    document.querySelectorAll('.edit-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            editForm.action = '/cuisine/ingredients/' + this.dataset.id + '/modifier';
+            document.getElementById('edit_ingredient_nom').value            = this.dataset.nom;
+            document.getElementById('edit_ingredient_categorie').value      = this.dataset.categorie;
+            document.getElementById('edit_ingredient_quantite').value       = this.dataset.quantite;
+            document.getElementById('edit_ingredient_unite').value          = this.dataset.unite;
+            document.getElementById('edit_ingredient_datePeremption').value = this.dataset.datePeremption;
+            document.getElementById('edit_ingredient_notes').value          = this.dataset.notes;
+            document.getElementById('edit_ingredient_image').value          = this.dataset.image;
+
+            editModal.querySelectorAll('.has-error').forEach(function(e){ e.classList.remove('has-error'); });
+            editModal.querySelectorAll('.field-errors').forEach(function(e){ e.innerHTML=''; });
+            var a = editModal.querySelector('.alert-danger'); if(a) a.remove();
+
+            openModal(editModal);
+        });
+    });
+
+    /* ── Ouvrir modal SUPPRIMER ── */
+    var delForm  = document.getElementById('delete-form');
+    var delName  = document.getElementById('delete-ingredient-name');
+    var delToken = document.getElementById('delete-csrf-token');
+    document.querySelectorAll('.delete-btn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            delForm.action      = this.dataset.url;
+            delName.textContent  = '« ' + this.dataset.nom + ' »';
+            delToken.value       = this.dataset.token;
+            openModal(deleteModal);
+        });
+    });
+
+    /* ── Fermer modals ── */
+    document.querySelectorAll('[data-close-modal]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var t = this.dataset.closeModal;
+            if(t==='add')    closeModal(addModal);
+            if(t==='edit')   closeModal(editModal);
+            if(t==='delete') closeModal(deleteModal);
+        });
+    });
+
+    /* ── Tri : transformer la valeur du select en sort + order ── */
+    var sortSelect = document.getElementById('sort-select');
+    var orderInput = document.getElementById('order-input');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function(){
+            var val = this.value;
+            if (val.endsWith('_desc')) {
+                this.value = val.replace('_desc', '');
+                // On ne peut pas changer la valeur soumise directement,
+                // on utilise le champ caché order
+                orderInput.value = 'DESC';
+            } else {
+                orderInput.value = 'ASC';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

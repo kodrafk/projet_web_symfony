@@ -1,0 +1,59 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Ma Cuisine - Nutri Coach Pro{% endblock %}
+
+{% block content %}
+<section class="service-section" style="padding-top: 160px;">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-title-block">
+                <div class="badge">Ma Cuisine</div>
+                <h2 class="h2 font-600">Gérez vos ingrédients et recettes</h2>
+            </div>
+            <p class="text-lg" style="margin-top: 20px;">Choisissez une entité pour commencer.</p>
+        </div>
+
+        <div class="service-widget-wrapper cuisine-cards" style="margin-top: 48px;">
+            <a href="{{ path('app_cuisine_ingredients') }}" class="service-widget cuisine-card-link">
+                <div class="service-card-icon-wrap">
+                    <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760fbc0a38eb9ce4134711f_fi_14795645.png" alt="Ingrédients" class="service-card-icon">
+                </div>
+                <div class="service-card-body">
+                    <div class="title-dark">
+                        <h4 class="h4 font-600">Ingrédients</h4>
+                    </div>
+                    <p class="text-lg">Gérez votre liste d'ingrédients. Ajoutez, modifiez et organisez vos aliments pour une meilleure planification nutritionnelle.</p>
+                </div>
+                <div class="service-button">
+                    <div class="service-button-text-wrap">
+                        <span class="service-button-text">Accéder</span>
+                        <svg class="service-button-icon" width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ path('app_cuisine_recettes') }}" class="service-widget cuisine-card-link">
+                <div class="service-card-icon-wrap">
+                    <img src="https://cdn.prod.website-files.com/675bd0d0bd1b8a5d457b5df0/6760fc3634bb1be5a0ed546b_service-icon-2.png" alt="Recettes" class="service-card-icon">
+                </div>
+                <div class="service-card-body">
+                    <div class="title-dark">
+                        <h4 class="h4 font-600">Recettes</h4>
+                    </div>
+                    <p class="text-lg">Découvrez et créez des recettes healthy. Planifiez vos repas avec des recettes personnalisées selon vos objectifs.</p>
+                </div>
+                <div class="service-button">
+                    <div class="service-button-text-wrap">
+                        <span class="service-button-text">Accéder</span>
+                        <svg class="service-button-icon" width="16" height="10" viewBox="0 0 16 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

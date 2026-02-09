@@ -1,0 +1,771 @@
+{% extends 'back/base.html.twig' %}
+
+{% block title %}Ingrédients{% endblock %}
+
+{% block content %}
+
+<!-- ============================================
+     📊 PAGE HEADER
+     ============================================ -->
+<div class="page-header">
+    <h1>🥕 Gestion des Ingrédients</h1>
+    <p>Gérez votre inventaire, suivez les péremptions et optimisez votre stock</p>
+</div>
+
+<!-- ============================================
+     📈 STATISTICS GRID
+     ============================================ -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-title">Total Ingrédients</div>
+            <div class="stat-icon primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-change positive">{{ stats.categories }} catégories</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-title">Stock OK</div>
+            <div class="stat-icon success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ stats.healthy }}</div>
+        <div class="stat-change positive">En bon état</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-title">Proches Péremption</div>
+            <div class="stat-icon warning">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ stats.expiring }}</div>
+        <div class="stat-change warning">≤ 3 jours</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-title">Stock Faible</div>
+            <div class="stat-icon danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ stats.lowStock }}</div>
+        <div class="stat-change negative">À réapprovisionner</div>
+    </div>
+</div>
+
+<!-- ============================================
+     📊 CHARTS
+     ============================================ -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            Répartition par Catégorie
+        </h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="20" x2="12" y2="10"></line>
+                <line x1="18" y1="20" x2="18" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="16"></line>
+            </svg>
+            État du Stock
+        </h3>
+        <canvas id="stockChart"></canvas>
+    </div>
+</div>
+
+<!-- ============================================
+     📋 TABLE SECTION
+     ============================================ -->
+<div class="table-section">
+    <div class="table-header">
+        <div class="table-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"></path>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+            Liste des Ingrédients
+        </div>
+        <div class="table-actions">
+            <button class="btn btn-secondary" onclick="exportData()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+                </svg>
+                Exporter
+            </button>
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Nouvel Ingrédient
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+        <form method="get" action="{{ path('admin_ingredient_index') }}" style="display: flex; gap: 16px; flex-wrap: wrap; width: 100%;">
+            <div class="filter-group">
+                <label for="search">🔍 Rechercher</label>
+                <input type="text" id="search" name="q" class="filter-input" placeholder="Nom de l'ingrédient..." value="{{ currentSearch }}">
+            </div>
+
+            <div class="filter-group">
+                <label for="category">📁 Catégorie</label>
+                <select id="category" name="category" class="filter-select">
+                    <option value="">Toutes les catégories</option>
+                    <option value="legumes" {{ currentCategory == 'legumes' ? 'selected' : '' }}>🥬 Légumes</option>
+                    <option value="fruits" {{ currentCategory == 'fruits' ? 'selected' : '' }}>🍎 Fruits</option>
+                    <option value="viandes_poissons" {{ currentCategory == 'viandes_poissons' ? 'selected' : '' }}>🍖 Viandes & Poissons</option>
+                    <option value="prod_laitiers" {{ currentCategory == 'prod_laitiers' ? 'selected' : '' }}>🥛 Produits laitiers</option>
+                    <option value="epicerie" {{ currentCategory == 'epicerie' ? 'selected' : '' }}>🧂 Épicerie</option>
+                    <option value="congeles" {{ currentCategory == 'congeles' ? 'selected' : '' }}>🧊 Congelés</option>
+                    <option value="boissons" {{ currentCategory == 'boissons' ? 'selected' : '' }}>🥤 Boissons</option>
+                    <option value="condiments" {{ currentCategory == 'condiments' ? 'selected' : '' }}>🌶️ Condiments</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="sort">🔄 Trier par</label>
+                <select id="sort" name="sort" class="filter-select">
+                    <option value="nom" {{ currentSort == 'nom' ? 'selected' : '' }}>Nom</option>
+                    <option value="categorie" {{ currentSort == 'categorie' ? 'selected' : '' }}>Catégorie</option>
+                    <option value="quantite" {{ currentSort == 'quantite' ? 'selected' : '' }}>Quantité</option>
+                    <option value="datePeremption" {{ currentSort == 'datePeremption' ? 'selected' : '' }}>Date péremption</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="order">⬆️ Ordre</label>
+                <select id="order" name="order" class="filter-select">
+                    <option value="ASC" {{ currentOrder == 'ASC' ? 'selected' : '' }}>Croissant</option>
+                    <option value="DESC" {{ currentOrder == 'DESC' ? 'selected' : '' }}>Décroissant</option>
+                </select>
+            </div>
+
+            <div class="filter-group" style="margin-left: auto;">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"></path>
+                    </svg>
+                    Appliquer
+                </button>
+                {% if currentSearch or currentCategory %}
+                    <a href="{{ path('admin_ingredient_index') }}" class="btn btn-secondary btn-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Réinitialiser
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ingrédient</th>
+                    <th>Catégorie</th>
+                    <th>Quantité</th>
+                    <th>Péremption</th>
+                    <th>Notes</th>
+                    <th>Statut</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ingredient in ingredients %}
+                    {% set isExpired = ingredient.datePeremption and ingredient.datePeremption < date() %}
+                    {% set isExpiring = ingredient.datePeremption and ingredient.datePeremption >= date() and ingredient.datePeremption <= date('+3 days') %}
+                    {% set isLowStock = ingredient.quantite == 0 or (ingredient.unite == 'pcs' and ingredient.quantite <= 3) or ((ingredient.unite == 'g' or ingredient.unite == 'ml') and ingredient.quantite <= 100) %}
+                <tr>
+                    <td>
+                        <div class="cell-with-icon">
+                            <div class="cell-icon">
+                                {% if ingredient.categorie == 'legumes' %}🥬
+                                {% elseif ingredient.categorie == 'fruits' %}🍎
+                                {% elseif ingredient.categorie == 'viandes_poissons' %}🍖
+                                {% elseif ingredient.categorie == 'prod_laitiers' %}🥛
+                                {% elseif ingredient.categorie == 'epicerie' %}🧂
+                                {% elseif ingredient.categorie == 'congeles' %}🧊
+                                {% elseif ingredient.categorie == 'boissons' %}🥤
+                                {% elseif ingredient.categorie == 'condiments' %}🌶️
+                                {% else %}📦
+                                {% endif %}
+                            </div>
+                            <div class="cell-content">
+                                <div class="cell-title">{{ ingredient.nom }}</div>
+                                <div class="cell-subtitle">ID: #{{ ingredient.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">
+                            {% if ingredient.categorie == 'legumes' %}Légumes
+                            {% elseif ingredient.categorie == 'fruits' %}Fruits
+                            {% elseif ingredient.categorie == 'viandes_poissons' %}Viandes & Poissons
+                            {% elseif ingredient.categorie == 'prod_laitiers' %}Produits laitiers
+                            {% elseif ingredient.categorie == 'epicerie' %}Épicerie
+                            {% elseif ingredient.categorie == 'congeles' %}Congelés
+                            {% elseif ingredient.categorie == 'boissons' %}Boissons
+                            {% elseif ingredient.categorie == 'condiments' %}Condiments
+                            {% else %}{{ ingredient.categorie }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td><strong>{{ ingredient.quantite }}</strong> {{ ingredient.unite }}</td>
+                    <td>
+                        {% if ingredient.datePeremption %}
+                            {% if isExpired %}
+                                <span class="badge badge-danger">{{ ingredient.datePeremption|date('d/m/Y') }}</span>
+                            {% elseif isExpiring %}
+                                <span class="badge badge-warning">{{ ingredient.datePeremption|date('d/m/Y') }}</span>
+                            {% else %}
+                                {{ ingredient.datePeremption|date('d/m/Y') }}
+                            {% endif %}
+                        {% else %}
+                            <span style="color: var(--text-tertiary);">Non défini</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if ingredient.notes %}
+                            <span title="{{ ingredient.notes }}">{{ ingredient.notes|length > 30 ? ingredient.notes|slice(0, 30) ~ '...' : ingredient.notes }}</span>
+                        {% else %}
+                            <span style="color: var(--text-tertiary);">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if isExpired %}
+                            <span class="badge badge-danger">⚠️ Expiré</span>
+                        {% elseif isExpiring %}
+                            <span class="badge badge-warning">⏰ À consommer</span>
+                        {% elseif isLowStock %}
+                            <span class="badge badge-warning">📦 Stock faible</span>
+                        {% else %}
+                            <span class="badge badge-success">✅ OK</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn" title="Voir les détails" onclick="viewIngredient({{ ingredient.id }})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                            <button class="action-btn" title="Modifier" onclick="editIngredient({{ ingredient.id }})">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="action-btn" title="Supprimer" onclick="confirmDelete({{ ingredient.id }}, '{{ ingredient.nom|e('js') }}')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        {# Token CSRF caché pour suppression #}
+                        <input type="hidden" class="csrf-delete-token" data-id="{{ ingredient.id }}" value="{{ csrf_token('delete' ~ ingredient.id) }}">
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-icon">📦</div>
+                            <div class="empty-title">Aucun ingrédient trouvé</div>
+                            <div class="empty-text">
+                                {% if currentSearch or currentCategory %}
+                                    Aucun ingrédient ne correspond à vos critères de recherche.
+                                {% else %}
+                                    Commencez par ajouter votre premier ingrédient !
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ============================================
+     🎭 MODAL - AJOUTER INGRÉDIENT
+     ============================================ -->
+<div id="addModal" class="modal-overlay hidden">
+    <div class="modal modal-scrollable">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Ajouter un Ingrédient
+            </h2>
+            <button class="modal-close" onclick="closeAddModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <form method="post" action="{{ path('admin_ingredient_new') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('ingredient_add') }}">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required" for="add_nom">Nom</label>
+                        <input type="text" id="add_nom" name="nom" class="form-input" placeholder="Ex: Tomates cerises" required>
+                        <div class="form-help">Le nom est obligatoire (2-100 caractères)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="add_categorie">Catégorie</label>
+                        <select id="add_categorie" name="categorie" class="form-select" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="legumes">🥬 Légumes</option>
+                            <option value="fruits">🍎 Fruits</option>
+                            <option value="viandes_poissons">🍖 Viandes & Poissons</option>
+                            <option value="prod_laitiers">🥛 Produits laitiers</option>
+                            <option value="epicerie">🧂 Épicerie</option>
+                            <option value="congeles">🧊 Congelés</option>
+                            <option value="boissons">🥤 Boissons</option>
+                            <option value="condiments">🌶️ Condiments</option>
+                        </select>
+                        <div class="form-help">La catégorie est obligatoire</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="add_quantite">Quantité</label>
+                        <input type="number" step="0.01" min="0" id="add_quantite" name="quantite" class="form-input" placeholder="0" required>
+                        <div class="form-help">Quantité obligatoire (nombre positif)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="add_unite">Unité</label>
+                        <select id="add_unite" name="unite" class="form-select" required>
+                            <option value="g">g (grammes)</option>
+                            <option value="kg">kg (kilogrammes)</option>
+                            <option value="ml">ml (millilitres)</option>
+                            <option value="l">l (litres)</option>
+                            <option value="pcs">pcs (pièces)</option>
+                        </select>
+                        <div class="form-help">L'unité est obligatoire</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add_datePeremption">Date de péremption</label>
+                        <input type="date" id="add_datePeremption" name="datePeremption" class="form-input">
+                        <div class="form-help">Format: AAAA-MM-JJ (ex: 2025-12-31)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add_image">Image (URL)</label>
+                        <input type="url" id="add_image" name="image" class="form-input" placeholder="https://exemple.com/image.jpg">
+                        <div class="form-help">URL complète de l'image</div>
+                    </div>
+
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="add_notes">Notes</label>
+                        <textarea id="add_notes" name="notes" class="form-textarea" rows="3" placeholder="Allergènes, emplacement, spécificités..."></textarea>
+                        <div class="form-help">Maximum 500 caractères</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Annuler</button>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Ajouter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================
+     🎭 MODAL - MODIFIER INGRÉDIENT
+     ============================================ -->
+<div id="editModal" class="modal-overlay hidden">
+    <div class="modal modal-scrollable">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                Modifier l'Ingrédient
+            </h2>
+            <button class="modal-close" onclick="closeEditModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <form id="editForm" method="post">
+            <input type="hidden" id="edit_csrf_token" name="_token" value="">
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required" for="edit_nom">Nom</label>
+                        <input type="text" id="edit_nom" name="nom" class="form-input" required>
+                        <div class="form-help">Le nom est obligatoire (2-100 caractères)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="edit_categorie">Catégorie</label>
+                        <select id="edit_categorie" name="categorie" class="form-select" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="legumes">🥬 Légumes</option>
+                            <option value="fruits">🍎 Fruits</option>
+                            <option value="viandes_poissons">🍖 Viandes & Poissons</option>
+                            <option value="prod_laitiers">🥛 Produits laitiers</option>
+                            <option value="epicerie">🧂 Épicerie</option>
+                            <option value="congeles">🧊 Congelés</option>
+                            <option value="boissons">🥤 Boissons</option>
+                            <option value="condiments">🌶️ Condiments</option>
+                        </select>
+                        <div class="form-help">La catégorie est obligatoire</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="edit_quantite">Quantité</label>
+                        <input type="number" step="0.01" min="0" id="edit_quantite" name="quantite" class="form-input" required>
+                        <div class="form-help">Quantité obligatoire (nombre positif)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="edit_unite">Unité</label>
+                        <select id="edit_unite" name="unite" class="form-select" required>
+                            <option value="g">g (grammes)</option>
+                            <option value="kg">kg (kilogrammes)</option>
+                            <option value="ml">ml (millilitres)</option>
+                            <option value="l">l (litres)</option>
+                            <option value="pcs">pcs (pièces)</option>
+                        </select>
+                        <div class="form-help">L'unité est obligatoire</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit_datePeremption">Date de péremption</label>
+                        <input type="date" id="edit_datePeremption" name="datePeremption" class="form-input">
+                        <div class="form-help">Format: AAAA-MM-JJ (ex: 2025-12-31)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit_image">Image (URL)</label>
+                        <input type="url" id="edit_image" name="image" class="form-input">
+                        <div class="form-help">URL complète de l'image</div>
+                    </div>
+
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="edit_notes">Notes</label>
+                        <textarea id="edit_notes" name="notes" class="form-textarea" rows="3"></textarea>
+                        <div class="form-help">Maximum 500 caractères</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================
+     🎭 MODAL - VOIR DÉTAILS
+     ============================================ -->
+<div id="viewModal" class="modal-overlay hidden">
+    <div class="modal modal-scrollable">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                Détails de l'Ingrédient
+            </h2>
+            <button class="modal-close" onclick="closeViewModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body" id="viewContent">
+            <!-- Content loaded via JavaScript -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeViewModal()">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================
+     ⚡ JAVASCRIPT
+     ============================================ -->
+<script>
+// Chart 1: Répartition par catégorie
+const categoryCtx = document.getElementById('categoryChart');
+if (categoryCtx) {
+    const categories = {
+        'legumes': { label: '🥬 Légumes', count: 0, color: '#91B57A' },
+        'fruits': { label: '🍎 Fruits', count: 0, color: '#EF741A' },
+        'viandes_poissons': { label: '🍖 Viandes', count: 0, color: '#B01E0E' },
+        'prod_laitiers': { label: '🥛 Laitiers', count: 0, color: '#F6CDBB' },
+        'epicerie': { label: '🧂 Épicerie', count: 0, color: '#B9DCC0' },
+        'congeles': { label: '🧊 Congelés', count: 0, color: '#DFF3E6' },
+        'boissons': { label: '🥤 Boissons', count: 0, color: '#2d5a3c' },
+        'condiments': { label: '🌶️ Condiments', count: 0, color: '#EAF9F0' }
+    };
+
+    {% for ingredient in ingredients %}
+        if (categories['{{ ingredient.categorie }}']) {
+            categories['{{ ingredient.categorie }}'].count++;
+        }
+    {% endfor %}
+
+    const categoryData = Object.values(categories).filter(cat => cat.count > 0);
+
+    new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: categoryData.map(cat => cat.label),
+            datasets: [{
+                data: categoryData.map(cat => cat.count),
+                backgroundColor: categoryData.map(cat => cat.color),
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15, font: { size: 12, family: 'Inter' } }
+                }
+            }
+        }
+    });
+}
+
+// Chart 2: État du stock
+const stockCtx = document.getElementById('stockChart');
+if (stockCtx) {
+    new Chart(stockCtx, {
+        type: 'bar',
+        data: {
+            labels: ['OK', 'Stock faible', 'À consommer', 'Expirés'],
+            datasets: [{
+                label: 'Nombre d\'ingrédients',
+                data: [{{ stats.healthy }}, {{ stats.lowStock }}, {{ stats.expiring }}, {{ stats.expired }}],
+                backgroundColor: ['#91B57A', '#EF741A', '#F6CDBB', '#B01E0E'],
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+}
+
+// Modals
+function openAddModal() {
+    document.getElementById('addModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddModal() {
+    document.getElementById('addModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+function editIngredient(id) {
+    fetch(`{{ path('admin_ingredient_show', {id: '__ID__'}) }}`.replace('__ID__', id))
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('edit_nom').value = data.nom || '';
+            document.getElementById('edit_categorie').value = data.categorie || '';
+            document.getElementById('edit_quantite').value = data.quantite || '';
+            document.getElementById('edit_unite').value = data.unite || 'g';
+            document.getElementById('edit_datePeremption').value = data.datePeremption || '';
+            document.getElementById('edit_notes').value = data.notes || '';
+            document.getElementById('edit_image').value = data.image || '';
+            
+            // ✅ CORRECTION: Set form action
+            document.getElementById('editForm').action = `{{ path('admin_ingredient_edit', {id: '__ID__'}) }}`.replace('__ID__', id);
+            
+            // ✅ CORRECTION: Utilisation d'un token CSRF sans l'ID dans le nom
+            document.getElementById('edit_csrf_token').value = '{{ csrf_token("ingredient_edit") }}';
+            
+            document.getElementById('editModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors du chargement des données');
+        });
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+function viewIngredient(id) {
+    fetch(`{{ path('admin_ingredient_show', {id: '__ID__'}) }}`.replace('__ID__', id))
+        .then(response => response.json())
+        .then(data => {
+            const categoryIcons = {
+                'legumes': '🥬', 'fruits': '🍎', 'viandes_poissons': '🍖',
+                'prod_laitiers': '🥛', 'epicerie': '🧂', 'congeles': '🧊',
+                'boissons': '🥤', 'condiments': '🌶️'
+            };
+            
+            const categoryLabels = {
+                'legumes': 'Légumes', 'fruits': 'Fruits', 'viandes_poissons': 'Viandes & Poissons',
+                'prod_laitiers': 'Produits laitiers', 'epicerie': 'Épicerie', 'congeles': 'Congelés',
+                'boissons': 'Boissons', 'condiments': 'Condiments'
+            };
+            
+            document.getElementById('viewContent').innerHTML = `
+                <div style="display: grid; gap: 24px;">
+                    ${data.image ? `<div style="text-align: center;"><img src="${data.image}" alt="${data.nom}" style="max-width: 100%; max-height: 200px; border-radius: var(--radius);"></div>` : ''}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">NOM</div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--color-vert-fonce);">${categoryIcons[data.categorie] || '📦'} ${data.nom}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">CATÉGORIE</div>
+                            <div style="font-size: 16px; font-weight: 600;">${categoryLabels[data.categorie] || data.categorie}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">QUANTITÉ</div>
+                            <div style="font-size: 16px; font-weight: 600;">${data.quantite} ${data.unite}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600;">DATE DE PÉREMPTION</div>
+                            <div style="font-size: 16px; font-weight: 600;">${data.datePeremption ? new Date(data.datePeremption).toLocaleDateString('fr-FR') : 'Non définie'}</div>
+                        </div>
+                    </div>
+                    ${data.notes ? `
+                        <div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600;">NOTES</div>
+                            <div style="padding: 16px; background: var(--color-fond); border-radius: var(--radius); font-size: 14px; line-height: 1.6;">${data.notes}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('viewModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors du chargement des données');
+        });
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+function confirmDelete(id, nom) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer l'ingrédient "${nom}" ?\n\nCette action est irréversible.`)) {
+        const csrfToken = document.querySelector(`.csrf-delete-token[data-id="${id}"]`).value;
+        
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `{{ path('admin_ingredient_delete', {id: '__ID__'}) }}`.replace('__ID__', id);
+        
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = '_token';
+        token.value = csrfToken;
+        
+        form.appendChild(token);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function exportData() {
+    alert('Fonctionnalité d\'export en cours de développement !');
+}
+
+// Close modals with ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAddModal();
+        closeEditModal();
+        closeViewModal();
+    }
+});
+
+// Close modals when clicking outside
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+            this.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    });
+});
+</script>
+
+{% endblock %}

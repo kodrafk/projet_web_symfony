@@ -1,0 +1,616 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Recettes — Ma Cuisine{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ asset('frontoffice/css/recette.css') }}">
+
+{% set typeLabels = {
+    'entree':  '🥗 Entrée',
+    'plat':    '🍽️ Plat',
+    'dessert': '🍰 Dessert',
+    'boisson': '🥤 Boisson',
+} %}
+{% set diffLabels = {
+    'facile':    'Facile',
+    'moyen':     'Moyen',
+    'difficile': 'Difficile',
+} %}
+
+{# ══════════ HERO ══════════ #}
+<section class="recette-hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Explorez nos <span>Recettes</span></h1>
+        <p class="hero-subtitle">
+            Découvrez des recettes saines, savoureuses et adaptées à vos objectifs nutritionnels
+        </p>
+        <div class="search-container">
+            <form method="get" action="{{ path('app_cuisine_recettes') }}" class="search-glass">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <input type="text" name="q" value="{{ currentSearch|default('') }}"
+                       placeholder="Rechercher une recette, un ingrédient...">
+                {% if currentType|default('') %}<input type="hidden" name="type" value="{{ currentType }}">{% endif %}
+                {% if currentSort|default('nom') != 'nom' %}<input type="hidden" name="sort" value="{{ currentSort }}">{% endif %}
+                {% if currentOrder|default('ASC') != 'ASC' %}<input type="hidden" name="order" value="{{ currentOrder }}">{% endif %}
+                <button type="submit" class="search-submit">Rechercher</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="recette-main">
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {# ══════════ FILTRES ══════════ #}
+    <div class="filters-bar">
+        <span class="filter-label">Type :</span>
+        <div class="filter-pills">
+            <a href="{{ path('app_cuisine_recettes', {
+                q: currentSearch|default(''),
+                sort: currentSort|default('nom'),
+                order: currentOrder|default('ASC'),
+            }) }}" class="filter-pill {% if not currentType|default('') %}active{% endif %}">
+                <span class="filter-pill-emoji">🍽️</span> Tous
+            </a>
+            {% for value, label in typeLabels %}
+                <a href="{{ path('app_cuisine_recettes', {
+                    q: currentSearch|default(''),
+                    type: value,
+                    sort: currentSort|default('nom'),
+                    order: currentOrder|default('ASC'),
+                }) }}" class="filter-pill {% if currentType|default('') == value %}active{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+        <div class="filter-divider"></div>
+        <span class="filter-label">Trier :</span>
+        <div class="sort-pills">
+            {% set isTimeSort = currentSort|default('') == 'tempsPreparation' %}
+            <a href="{{ path('app_cuisine_recettes', {
+                q: currentSearch|default(''),
+                type: currentType|default(''),
+                sort: 'tempsPreparation',
+                order: (isTimeSort and currentOrder|default('ASC') == 'ASC') ? 'DESC' : 'ASC',
+            }) }}" class="sort-pill {% if isTimeSort %}active{% endif %}">
+                ⏱ Temps
+                {% if isTimeSort %}<span class="sort-arrow">{{ currentOrder|default('ASC') == 'ASC' ? '↑' : '↓' }}</span>{% endif %}
+            </a>
+            {% set isDiffSort = currentSort|default('') == 'difficulte' %}
+            <a href="{{ path('app_cuisine_recettes', {
+                q: currentSearch|default(''),
+                type: currentType|default(''),
+                sort: 'difficulte',
+                order: (isDiffSort and currentOrder|default('ASC') == 'ASC') ? 'DESC' : 'ASC',
+            }) }}" class="sort-pill {% if isDiffSort %}active{% endif %}">
+                ⭐ Difficulté
+                {% if isDiffSort %}<span class="sort-arrow">{{ currentOrder|default('ASC') == 'ASC' ? '↑' : '↓' }}</span>{% endif %}
+            </a>
+            {% set isNameSort = currentSort|default('nom') == 'nom' %}
+            <a href="{{ path('app_cuisine_recettes', {
+                q: currentSearch|default(''),
+                type: currentType|default(''),
+                sort: 'nom',
+                order: (isNameSort and currentOrder|default('ASC') == 'ASC') ? 'DESC' : 'ASC',
+            }) }}" class="sort-pill {% if isNameSort %}active{% endif %}">
+                📝 Nom
+                {% if isNameSort %}<span class="sort-arrow">{{ currentOrder|default('ASC') == 'ASC' ? '↑' : '↓' }}</span>{% endif %}
+            </a>
+        </div>
+    </div>
+
+    {# ══════════ RÉSULTATS ══════════ #}
+    <div class="results-bar">
+        <div class="results-count">
+            <strong>{{ recettes|default([])|length }}</strong> recette(s) trouvée(s)
+            {% if currentSearch|default('') %} pour « {{ currentSearch }} »{% endif %}
+        </div>
+        <button type="button" id="open-add-recette" class="add-recette-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            Ajouter ma recette
+        </button>
+    </div>
+
+    {# ══════════ CATALOGUE ══════════ #}
+    {% if recettes|default([])|length > 0 %}
+        <div class="catalogue-grid">
+            {% for recette in recettes %}
+                {% set stars = 1 %}
+                {% if recette.difficulte == 'moyen' %}{% set stars = 2 %}
+                {% elseif recette.difficulte == 'difficile' %}{% set stars = 3 %}{% endif %}
+
+                <article class="recette-card">
+                    <div class="card-image-wrapper">
+                        <img src="{{ recette.image|default('https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600') }}"
+                             alt="{{ recette.nom }}" loading="lazy">
+                        <div class="card-image-overlay"></div>
+                        <span class="card-type-badge type-{{ recette.type }}">
+                            {{ typeLabels[recette.type] ?? recette.type }}
+                        </span>
+                        <span class="card-time-badge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 6V12L16 14M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            {{ recette.tempsPreparation }} min
+                        </span>
+                        <span class="card-difficulty">
+                            {% for i in 1..3 %}
+                                <span class="diff-star {{ i <= stars ? 'filled' : 'empty' }}">⭐</span>
+                            {% endfor %}
+                        </span>
+
+                        {# ── Boutons Modifier / Supprimer ── #}
+                        <div class="card-actions-overlay">
+                            <button type="button"
+                                class="card-action-btn card-edit-btn"
+                                title="Modifier"
+                                data-id="{{ recette.id }}"
+                                data-nom="{{ recette.nom }}"
+                                data-type="{{ recette.type }}"
+                                data-difficulte="{{ recette.difficulte }}"
+                                data-temps="{{ recette.tempsPreparation }}"
+                                data-description="{{ recette.description|default('')|e('html_attr') }}"
+                                data-image="{{ recette.image|default('') }}"
+                                data-etapes="{{ recette.etapes|json_encode|e('html_attr') }}"
+                                data-ingredients="{% for ri in recette.recetteIngredients %}{{ ri.ingredient.nom }}::{{ ri.quantite }}{% if not loop.last %}||{% endif %}{% endfor %}"
+                                data-csrf="{{ csrf_token('recette_edit' ~ recette.id) }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M11 4H4C3.44772 4 3 4.44772 3 5V20C3 20.5523 3.44772 21 4 21H18C18.5523 21 19 20.5523 19 20V13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M18.5 2.5C18.8978 2.10217 19.4374 1.87868 20 1.87868C20.5626 1.87868 21.1022 2.10217 21.5 2.5C21.8978 2.89782 22.1213 3.43739 22.1213 4C22.1213 4.56261 21.8978 5.10217 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                            </button>
+                            <button type="button"
+                                class="card-action-btn card-delete-btn"
+                                title="Supprimer"
+                                data-id="{{ recette.id }}"
+                                data-nom="{{ recette.nom }}"
+                                data-url="{{ path('app_cuisine_recette_delete', {id: recette.id}) }}"
+                                data-token="{{ csrf_token('delete_recette' ~ recette.id) }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M10 11V17M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">{{ recette.nom }}</h3>
+                        <p class="card-description">{{ recette.description|default('Une recette délicieuse à découvrir...') }}</p>
+                        <div class="card-meta">
+                            <span class="meta-item">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                {{ recette.tempsPreparation }} min
+                            </span>
+                            <span class="meta-item">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                {{ diffLabels[recette.difficulte] ?? recette.difficulte }}
+                            </span>
+                            <span class="card-action">
+                                <a href="{{ path('app_cuisine_recette_detail', {id: recette.id}) }}" class="voir-recette-btn">
+                                    Voir recette →
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="recette-empty">
+            <div class="recette-empty-icon">👨‍🍳</div>
+            <h3>Aucune recette trouvée</h3>
+            {% if currentSearch|default('') or currentType|default('') %}
+                <p>Essayez de modifier vos filtres</p>
+                <a href="{{ path('app_cuisine_recettes') }}" class="add-recette-btn" style="display:inline-flex">Voir toutes les recettes</a>
+            {% else %}
+                <p>Soyez le premier à partager votre recette !</p>
+                <button type="button" id="add-first-recette" class="add-recette-btn">Ajouter ma première recette</button>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+
+{# ══════════════════════════════════════════════ #}
+{# ═══════ MODAL 1 — AJOUTER RECETTE ═══════════ #}
+{# ══════════════════════════════════════════════ #}
+<div id="add-recette-modal" class="recette-modal {% if showModal %}active{% endif %}" aria-hidden="{{ showModal ? 'false' : 'true' }}">
+    <div class="recette-modal-overlay" data-close-modal="add"></div>
+    <div class="recette-modal-container">
+        <div class="recette-modal-header">
+            <h2>👨‍🍳 Ajouter ma recette</h2>
+            <button type="button" class="recette-modal-close" data-close-modal="add" aria-label="Fermer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="recette-modal-body">
+            {% if recetteForm.vars.submitted and not recetteForm.vars.valid %}
+                <div class="alert alert-danger">⚠️ Veuillez corriger les erreurs ci-dessous.</div>
+            {% endif %}
+            {{ form_start(recetteForm, {
+                'action': path('app_cuisine_recette_add'),
+                'method': 'POST',
+                'attr': { 'class': 'recette-modal-form', 'novalidate': 'novalidate', 'id': 'recette-form' }
+            }) }}
+                <div class="recette-form-grid">
+                    <div class="recette-form-group recette-form-full {% if recetteForm.nom.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.nom) }}
+                        {{ form_widget(recetteForm.nom) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.nom) }}</div>
+                    </div>
+                    <div class="recette-form-group {% if recetteForm.type.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.type) }}
+                        {{ form_widget(recetteForm.type) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.type) }}</div>
+                    </div>
+                    <div class="recette-form-group {% if recetteForm.difficulte.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.difficulte) }}
+                        {{ form_widget(recetteForm.difficulte) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.difficulte) }}</div>
+                    </div>
+                    <div class="recette-form-group {% if recetteForm.tempsPreparation.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.tempsPreparation) }}
+                        {{ form_widget(recetteForm.tempsPreparation) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.tempsPreparation) }}</div>
+                    </div>
+                    <div class="recette-form-group {% if recetteForm.image.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.image) }}
+                        {{ form_widget(recetteForm.image) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.image) }}</div>
+                    </div>
+                    <div class="recette-form-group recette-form-full {% if recetteForm.description.vars.errors|length %}has-error{% endif %}">
+                        {{ form_label(recetteForm.description) }}
+                        {{ form_widget(recetteForm.description) }}
+                        <div class="field-errors">{{ form_errors(recetteForm.description) }}</div>
+                    </div>
+                </div>
+
+                {# ── Ingrédients ── #}
+                <div style="margin-top:26px;">
+                    <div class="dynamic-section-header">
+                        <h3>🥕 Ingrédients</h3>
+                        <button type="button" class="add-row-btn" id="add-ing-row-add">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                    <div id="add-ingredients-rows">
+                        <div class="dynamic-row">
+                            <span class="row-number">1</span>
+                            <input type="text" name="ingredients[0][nom]" placeholder="Nom (ex: Poulet)" class="recette-form-control">
+                            <input type="text" name="ingredients[0][quantite]" placeholder="Qté (ex: 200g)" class="recette-form-control" style="max-width:140px;">
+                            <button type="button" class="remove-row-btn" title="Supprimer">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {# ── Étapes ── #}
+                <div style="margin-top:26px;">
+                    <div class="dynamic-section-header">
+                        <h3>📝 Étapes</h3>
+                        <button type="button" class="add-row-btn" id="add-step-row-add">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                    <div id="add-steps-rows">
+                        <div class="dynamic-row">
+                            <span class="row-number">1</span>
+                            <input type="text" name="etapes[0]" placeholder="Décrivez l'étape 1..." class="recette-form-control">
+                            <button type="button" class="remove-row-btn" title="Supprimer">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recette-modal-actions">
+                    <button type="button" class="recette-btn-cancel" data-close-modal="add">Annuler</button>
+                    <button type="submit" class="recette-btn-submit">✅ Enregistrer</button>
+                </div>
+            {{ form_end(recetteForm) }}
+        </div>
+    </div>
+</div>
+
+
+{# ══════════════════════════════════════════════ #}
+{# ═══════ MODAL 2 — MODIFIER RECETTE ═════════ #}
+{# ══════════════════════════════════════════════ #}
+<div id="edit-recette-modal" class="recette-modal" aria-hidden="true">
+    <div class="recette-modal-overlay" data-close-modal="edit"></div>
+    <div class="recette-modal-container">
+        <div class="recette-modal-header">
+            <h2>✏️ Modifier la recette</h2>
+            <button type="button" class="recette-modal-close" data-close-modal="edit" aria-label="Fermer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="recette-modal-body">
+            <form id="edit-recette-form" method="post" action="" novalidate class="recette-modal-form">
+                {# CSRF token avec l'ID de la recette — sera mis à jour en JS #}
+                <input type="hidden" name="_token" id="edit-recette-csrf" value="">
+
+                <div class="recette-form-grid">
+                    <div class="recette-form-group recette-form-full">
+                        <label>Nom de la recette <span class="required">*</span></label>
+                        <input type="text" name="recette[nom]" id="edit-r-nom" class="recette-form-control" placeholder="Ex : Salade César">
+                    </div>
+                    <div class="recette-form-group">
+                        <label>Type <span class="required">*</span></label>
+                        <select name="recette[type]" id="edit-r-type" class="recette-form-control">
+                            <option value="">Sélectionnez</option>
+                            <option value="entree">🥗 Entrée</option>
+                            <option value="plat">🍽️ Plat principal</option>
+                            <option value="dessert">🍰 Dessert</option>
+                            <option value="boisson">🥤 Boisson</option>
+                        </select>
+                    </div>
+                    <div class="recette-form-group">
+                        <label>Difficulté <span class="required">*</span></label>
+                        <select name="recette[difficulte]" id="edit-r-difficulte" class="recette-form-control">
+                            <option value="">Sélectionnez</option>
+                            <option value="facile">⭐ Facile</option>
+                            <option value="moyen">⭐⭐ Moyen</option>
+                            <option value="difficile">⭐⭐⭐ Difficile</option>
+                        </select>
+                    </div>
+                    <div class="recette-form-group">
+                        <label>Temps (min) <span class="required">*</span></label>
+                        <input type="number" name="recette[tempsPreparation]" id="edit-r-temps" class="recette-form-control" min="1" placeholder="30">
+                    </div>
+                    <div class="recette-form-group">
+                        <label>Image URL</label>
+                        <input type="url" name="recette[image]" id="edit-r-image" class="recette-form-control" placeholder="https://...">
+                    </div>
+                    <div class="recette-form-group recette-form-full">
+                        <label>Description</label>
+                        <textarea name="recette[description]" id="edit-r-description" class="recette-form-control" rows="3" placeholder="Description..."></textarea>
+                    </div>
+                </div>
+
+                {# ── Ingrédients ── #}
+                <div style="margin-top:26px;">
+                    <div class="dynamic-section-header">
+                        <h3>🥕 Ingrédients</h3>
+                        <button type="button" class="add-row-btn" id="add-ing-row-edit">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                    <div id="edit-ingredients-rows"></div>
+                </div>
+
+                {# ── Étapes ── #}
+                <div style="margin-top:26px;">
+                    <div class="dynamic-section-header">
+                        <h3>📝 Étapes</h3>
+                        <button type="button" class="add-row-btn" id="add-step-row-edit">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                    <div id="edit-steps-rows"></div>
+                </div>
+
+                <div class="recette-modal-actions">
+                    <button type="button" class="recette-btn-cancel" data-close-modal="edit">Annuler</button>
+                    <button type="submit" class="recette-btn-submit">✅ Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{# ══════════════════════════════════════════════ #}
+{# ═══════ MODAL 3 — SUPPRIMER RECETTE ════════ #}
+{# ══════════════════════════════════════════════ #}
+<div id="delete-recette-modal" class="recette-modal" aria-hidden="true">
+    <div class="recette-modal-overlay" data-close-modal="delete"></div>
+    <div class="recette-modal-container recette-modal-container--small">
+        <div class="recette-modal-header recette-modal-header--danger">
+            <h2>🗑️ Confirmer la suppression</h2>
+            <button type="button" class="recette-modal-close" data-close-modal="delete" aria-label="Fermer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="recette-modal-body">
+            <div class="delete-warning">
+                <div class="delete-warning-icon">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 9V13M12 17H12.01M5.07183 19H18.9282C20.4678 19 21.4301 17.3333 20.6603 16L13.7321 4C12.9623 2.66667 11.0377 2.66667 10.2679 4L3.33975 16C2.56995 17.3333 3.53223 19 5.07183 19Z" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p>Êtes-vous sûr de vouloir supprimer la recette :</p>
+                <p class="delete-ingredient-name" id="delete-recette-name"></p>
+                <p class="delete-notice">⚠️ Cette action est irréversible.</p>
+            </div>
+            <form id="delete-recette-form" method="post" action="">
+                <input type="hidden" name="_token" id="delete-recette-token" value="">
+                <div class="recette-modal-actions">
+                    <button type="button" class="recette-btn-cancel" data-close-modal="delete">Annuler</button>
+                    <button type="submit" class="recette-btn-danger">🗑️ Oui, supprimer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{# ══════════ JAVASCRIPT ══════════ #}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function openModal(m)  { m.classList.add('active'); m.setAttribute('aria-hidden','false'); }
+    function closeModal(m) { m.classList.remove('active'); m.setAttribute('aria-hidden','true'); }
+
+    var addModal    = document.getElementById('add-recette-modal');
+    var editModal   = document.getElementById('edit-recette-modal');
+    var deleteModal = document.getElementById('delete-recette-modal');
+
+    /* ═══════ OUVRIR AJOUTER ═══════ */
+    document.querySelectorAll('#open-add-recette, #add-first-recette').forEach(function(b) {
+        b.addEventListener('click', function() { openModal(addModal); });
+    });
+
+    /* ═══════ OUVRIR MODIFIER ═══════ */
+    var editForm         = document.getElementById('edit-recette-form');
+    var editIngContainer = document.getElementById('edit-ingredients-rows');
+    var editStpContainer = document.getElementById('edit-steps-rows');
+
+    document.querySelectorAll('.card-edit-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var id = this.dataset.id;
+
+            // Action + CSRF
+            editForm.action = '/cuisine/recettes/' + id + '/modifier';
+            document.getElementById('edit-recette-csrf').value = this.dataset.csrf;
+
+            // Champs simples
+            document.getElementById('edit-r-nom').value         = this.dataset.nom;
+            document.getElementById('edit-r-type').value        = this.dataset.type;
+            document.getElementById('edit-r-difficulte').value  = this.dataset.difficulte;
+            document.getElementById('edit-r-temps').value       = this.dataset.temps;
+            document.getElementById('edit-r-description').value = this.dataset.description;
+            document.getElementById('edit-r-image').value       = this.dataset.image;
+
+            // Ingrédients
+            editIngContainer.innerHTML = '';
+            var ingsStr = this.dataset.ingredients;
+            if (ingsStr) {
+                var pairs = ingsStr.split('||');
+                pairs.forEach(function(pair, i) {
+                    var parts = pair.split('::');
+                    editIngContainer.appendChild(createIngRow(i, parts[0]||'', parts[1]||''));
+                });
+            }
+            if (!editIngContainer.children.length) {
+                editIngContainer.appendChild(createIngRow(0, '', ''));
+            }
+
+            // Étapes
+            editStpContainer.innerHTML = '';
+            try {
+                var etapes = JSON.parse(this.dataset.etapes);
+                etapes.forEach(function(e, i) {
+                    editStpContainer.appendChild(createStepRow(i, e));
+                });
+            } catch(ex) {}
+            if (!editStpContainer.children.length) {
+                editStpContainer.appendChild(createStepRow(0, ''));
+            }
+
+            renumber(editIngContainer);
+            renumber(editStpContainer);
+            openModal(editModal);
+        });
+    });
+
+    /* ═══════ OUVRIR SUPPRIMER ═══════ */
+    document.querySelectorAll('.card-delete-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.getElementById('delete-recette-form').action = this.dataset.url;
+            document.getElementById('delete-recette-name').textContent = '« ' + this.dataset.nom + ' »';
+            document.getElementById('delete-recette-token').value = this.dataset.token;
+            openModal(deleteModal);
+        });
+    });
+
+    /* ═══════ FERMER ═══════ */
+    document.querySelectorAll('[data-close-modal]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var t = this.dataset.closeModal;
+            if (t==='add')    closeModal(addModal);
+            if (t==='edit')   closeModal(editModal);
+            if (t==='delete') closeModal(deleteModal);
+        });
+    });
+
+    /* ═══════ DYNAMIQUE — MODAL AJOUTER ═══════ */
+    var addIngC  = document.getElementById('add-ingredients-rows');
+    var addStpC  = document.getElementById('add-steps-rows');
+    var addIngI  = 1, addStpI = 1;
+
+    document.getElementById('add-ing-row-add').addEventListener('click', function() {
+        addIngC.appendChild(createIngRow(addIngI,'','')); addIngI++; renumber(addIngC);
+    });
+    document.getElementById('add-step-row-add').addEventListener('click', function() {
+        addStpC.appendChild(createStepRow(addStpI,'')); addStpI++; renumber(addStpC);
+    });
+
+    /* ═══════ DYNAMIQUE — MODAL MODIFIER ═══════ */
+    var edIngI = 100, edStpI = 100;
+
+    document.getElementById('add-ing-row-edit').addEventListener('click', function() {
+        editIngContainer.appendChild(createIngRow(edIngI,'','')); edIngI++; renumber(editIngContainer);
+    });
+    document.getElementById('add-step-row-edit').addEventListener('click', function() {
+        editStpContainer.appendChild(createStepRow(edStpI,'')); edStpI++; renumber(editStpContainer);
+    });
+
+    /* ═══════ SUPPRIMER LIGNE ═══════ */
+    document.addEventListener('click', function(e) {
+        var btn = e.target.closest('.remove-row-btn');
+        if (!btn) return;
+        var c = btn.closest('[id$="-rows"]');
+        if (c && c.querySelectorAll('.dynamic-row').length > 1) {
+            btn.closest('.dynamic-row').remove();
+            renumber(c);
+        }
+    });
+
+    /* ═══════ HELPERS ═══════ */
+    function createIngRow(i, nom, qty) {
+        var r = document.createElement('div'); r.className = 'dynamic-row';
+        r.innerHTML =
+            '<span class="row-number">'+(i+1)+'</span>'+
+            '<input type="text" name="ingredients['+i+'][nom]" value="'+esc(nom)+'" placeholder="Nom" class="recette-form-control">'+
+            '<input type="text" name="ingredients['+i+'][quantite]" value="'+esc(qty)+'" placeholder="Qté" class="recette-form-control" style="max-width:140px;">'+
+            '<button type="button" class="remove-row-btn" title="Supprimer">'+
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+            '</button>';
+        return r;
+    }
+    function createStepRow(i, val) {
+        var r = document.createElement('div'); r.className = 'dynamic-row';
+        r.innerHTML =
+            '<span class="row-number">'+(i+1)+'</span>'+
+            '<input type="text" name="etapes['+i+']" value="'+esc(val)+'" placeholder="Décrivez l\'étape..." class="recette-form-control">'+
+            '<button type="button" class="remove-row-btn" title="Supprimer">'+
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+            '</button>';
+        return r;
+    }
+    function renumber(c) {
+        c.querySelectorAll('.dynamic-row').forEach(function(r,i){ r.querySelector('.row-number').textContent=i+1; });
+    }
+    function esc(s) {
+        var d=document.createElement('div'); d.textContent=s; return d.innerHTML;
+    }
+});
+</script>
+{% endblock %}
